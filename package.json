@@ -17,7 +17,6 @@
 		"@astrojs/svelte": "^9.0.1",
 		"@astrojs/vercel": "^11.0.3",
 		"@eslint/js": "^9.39.5",
-		"@hcaptcha/types": "^1.0.4",
 		"@popperjs/core": "^2.11.8",
 		"@types/nodemailer": "^6.4.17",
 		"@types/sanitize-html": "^2.15.0",

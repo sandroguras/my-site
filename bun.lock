@@ -20,7 +20,6 @@
         "@astrojs/svelte": "^9.0.1",
         "@astrojs/vercel": "^11.0.3",
         "@eslint/js": "^9.39.5",
-        "@hcaptcha/types": "^1.0.4",
         "@popperjs/core": "^2.11.8",
         "@types/nodemailer": "^6.4.17",
         "@types/sanitize-html": "^2.15.0",
@@ -218,7 +217,6 @@
 
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
 
-    "@hcaptcha/types": ["@hcaptcha/types@1.2.0", "", {}, "sha512-lyeAbHCsrPS/uf5bwKr1WmhVduEHMe+2yUg5TnpDeKAgP+Nr/GyiZjp7zgSwm0ECD9e/r0OJFo/hz4DIYQUOQw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

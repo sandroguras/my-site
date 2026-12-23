@@ -3,8 +3,9 @@
 	import { slide } from 'svelte/transition';
 	import { sineOut } from 'svelte/easing';
 	import DOMPurify from 'dompurify';
+	import { sitekey, turnstile } from '$lib/contactCaptcha';
 
-	const hCaptchaSiteKey = '0ac851b0-d0fb-4ecb-afa8-f83139f68766';
+	const api = () => turnstile ? window.turnstile : window.hcaptcha;
 	let messageLength = $state(0);
 	const maxMessageLength = 500;
 	let isSubmitting = $state(false);
@@ -56,28 +57,51 @@
 	let formSubmitted: boolean = $state(false);
 
 	let error = $state('');
-	let captcha: HTMLDivElement;
-	let widget: ReturnType<typeof window.hcaptcha.render> | undefined;
+	let captcha = $state<HTMLDivElement>();
+	let widget: string | undefined;
+	let token = $state('');
+	let verificationError = $state('');
 
 	onMount(() => {
+		function failed() {
+			token = '';
+			verificationError = 'Verification is unavailable. Please refresh and try again.';
+			return true;
+		}
 		function renderCaptcha() {
 			if (!captcha?.isConnected) return;
-			widget = window.hcaptcha.render(captcha, {
-				sitekey: hCaptchaSiteKey,
-				size: captcha.clientWidth < 304 ? 'compact' : 'normal'
-			});
+			const provider = api();
+			if (!provider) return failed();
+			try {
+				widget = provider.render(captcha, {
+					sitekey,
+					theme: document.documentElement.dataset.palette === 'dark' ? 'dark' : 'light',
+					size: captcha.clientWidth < 304 ? 'compact' : turnstile ? 'flexible' : 'normal',
+					callback: (value) => {
+						token = value;
+						verificationError = '';
+					},
+					'expired-callback': () => { token = ''; },
+					'error-callback': failed
+				});
+			} catch {
+				failed();
+			}
 		}
-		if (window.hcaptcha) {
+		if (api()) {
 			renderCaptcha();
-			return;
+		} else {
+			const script = document.createElement('script');
+			script.src = turnstile
+				? 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+				: 'https://js.hcaptcha.com/1/api.js?render=explicit';
+			script.onload = renderCaptcha;
+			script.onerror = failed;
+			document.head.appendChild(script);
 		}
-		const script = document.createElement('script');
-		script.src = 'https://js.hcaptcha.com/1/api.js?render=explicit';
-		script.onload = renderCaptcha;
-		script.onerror = () => {
-			error = 'Verification could not load. Please refresh the page and try again.';
+		return () => {
+			if (widget !== undefined) api()?.remove(widget);
 		};
-		document.head.appendChild(script);
 	});
 
 	async function handleSubmit(event: Event) {
@@ -90,12 +114,7 @@
 			error = 'Please enter your name and a message.';
 			return;
 		}
-		if (widget === undefined) {
-			error = 'Verification is unavailable. Please refresh the page and try again.';
-			return;
-		}
-		const token = window.hcaptcha.getResponse(widget);
-		if (!token) {
+		if (widget === undefined || !token) {
 			error = 'Please complete the verification before sending.';
 			return;
 		}
@@ -109,9 +128,12 @@
 			const response = await fetch('/api/contact', { method: 'POST', body });
 			if (!response.ok) throw new Error('Contact request failed');
 			formSubmitted = true;
+			api()?.remove(widget);
+			widget = undefined;
 		} catch {
 			error = 'Your message could not be sent. Please verify again and retry.';
-			window.hcaptcha.reset(widget);
+			token = '';
+			if (widget !== undefined) api()?.reset(widget);
 		} finally {
 			isSubmitting = false;
 		}
@@ -168,11 +190,11 @@
 					<div class="message-length">{messageLength}/{maxMessageLength}</div>
 				</div>
 				<div class="col-12 col-md">
-					<div bind:this={captcha} id="h-captcha" data-sitekey={hCaptchaSiteKey}></div>
+					<div bind:this={captcha} id="contact-verification"></div>
 				</div>
 				<div class="col-12 col-md-4">
-					{#if error}<p role="alert">{error}</p>{/if}
-					<button class="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send Message'}</button>
+					{#if verificationError || error}<p role="alert">{verificationError || error}</p>{/if}
+					<button class="btn" type="submit" disabled={isSubmitting || !token}>{isSubmitting ? 'Sending…' : 'Send Message'}</button>
 				</div>
 			</div>
 		</form>

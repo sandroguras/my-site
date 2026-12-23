@@ -17,7 +17,6 @@
 <script>
 	const modal = document.querySelector<HTMLElement>('#contact-modal')!;
 	const close = modal.querySelector('button')!;
-	// Keep the external hCaptcha challenge interactive while the page is inert.
 	const background = document.querySelectorAll<HTMLElement>('body > :is(header, main, footer)');
 	const host = document.querySelector<HTMLElement>('#form-host')!;
 	let formReady: Promise<void> | undefined;
@@ -125,7 +124,7 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.panel :global(.form-group),
-	.panel :global(#h-captcha) {
+	.panel :global(#contact-verification) {
 		margin: 0;
 	}
 	.panel :global(.form-control) {
@@ -161,7 +160,7 @@
 		text-align: right;
 		margin-top: 0.25rem;
 	}
-	.panel :global(#h-captcha) {
+	.panel :global(#contact-verification) {
 		min-height: 78px;
 	}
 </style>

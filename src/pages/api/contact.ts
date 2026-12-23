@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import sanitizeHtml from 'sanitize-html';
 import nodemailer from 'nodemailer';
+import { testing, turnstile } from '$lib/contactCaptcha';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -8,24 +9,6 @@ dotenv.config();
 export const prerender = false;
 
 const maxMessageLength = 500;
-
-interface HCaptchaVerifyResponse {
-	success: boolean;
-	challenge_ts?: string;
-	hostname?: string;
-	credit?: boolean;
-	'error-codes'?: string[];
-}
-
-function isHCaptchaVerifyResponse(obj: unknown): obj is HCaptchaVerifyResponse {
-	return (
-		typeof obj === 'object' &&
-		obj !== null &&
-		typeof (obj as HCaptchaVerifyResponse).success === 'boolean' &&
-		(typeof (obj as HCaptchaVerifyResponse)['error-codes'] === 'undefined' ||
-			Array.isArray((obj as HCaptchaVerifyResponse)['error-codes']))
-	);
-}
 
 export const POST: APIRoute = async ({ request }) => {
 	const formData = await request.formData();
@@ -38,7 +21,7 @@ export const POST: APIRoute = async ({ request }) => {
 		typeof name !== 'string' ||
 		typeof email !== 'string' ||
 		typeof message !== 'string' ||
-		typeof token !== 'string'
+		typeof token !== 'string' || !token.trim() || token.length > 2048
 	) {
 		return new Response(JSON.stringify({ message: 'Form data validation failed' }), {
 			status: 400
@@ -54,36 +37,28 @@ export const POST: APIRoute = async ({ request }) => {
 	const sanitizedEmail = sanitizeHtml(email);
 	const sanitizedMessage = sanitizeHtml(truncatedMessage);
 
-	const secretKey = process.env.HCAPTCHA_SECRET_KEY;
-	if (!secretKey) {
-		return new Response(JSON.stringify({ message: 'hCaptcha secret key is missing' }), {
-			status: 500
+	const secretKey = testing
+		? '1x0000000000000000000000000000000AA'
+		: turnstile ? process.env.TURNSTILE_SECRET_KEY : process.env.HCAPTCHA_SECRET_KEY;
+	const endpoint = turnstile
+		? 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+		: 'https://api.hcaptcha.com/siteverify';
+	const unavailable = () => Response.json({ message: 'Verification unavailable' }, { status: 503 });
+	if (!secretKey) return unavailable();
+
+	try {
+		const verification = await fetch(endpoint, {
+			method: 'POST',
+			body: new URLSearchParams({ secret: secretKey, response: token }),
+			signal: AbortSignal.timeout(8000)
 		});
-	}
-
-	const verificationResponse = await fetch('https://hcaptcha.com/siteverify', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/x-www-form-urlencoded'
-		},
-		body: new URLSearchParams({
-			secret: secretKey,
-			response: token
-		}).toString()
-	});
-
-	const verificationResult = await verificationResponse.json();
-
-	if (!isHCaptchaVerifyResponse(verificationResult)) {
-		return new Response(JSON.stringify({ message: 'Invalid hCaptcha verification response' }), {
-			status: 500
-		});
-	}
-
-	if (!verificationResult.success) {
-		return new Response(JSON.stringify({ message: 'hCaptcha verification failed' }), {
-			status: 400
-		});
+		if (!verification.ok) return unavailable();
+		const result = await verification.json();
+		if (result?.success !== true) {
+			return Response.json({ message: 'Verification failed' }, { status: 400 });
+		}
+	} catch {
+		return unavailable();
 	}
 
 	const transporter = nodemailer.createTransport({

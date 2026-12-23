@@ -13,3 +13,4 @@ node_modules
 
 # Old JS libs
 ./src/assets/js
+.vercel

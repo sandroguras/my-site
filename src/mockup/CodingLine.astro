@@ -1,0 +1,146 @@
+---
+const agents = ['#ffad21', '#6bb5ff', '#b59aff', '#53cea9', '#ff8040'];
+---
+
+<svg class="coding-line" viewBox="0 0 500 112" aria-hidden="true" shape-rendering="crispEdges">
+	<defs>
+		<pattern id="coding-rollers" width="10" height="8" patternUnits="userSpaceOnUse">
+			<rect width="10" height="8" fill="#383949"></rect>
+			<path fill="#a2a8b8" d="M2 1h6v6H2Z"></path><path fill="#45485b" d="M4 3h2v2H4Z"></path>
+		</pattern>
+		<g id="ticket">
+			<path fill="#d96722" d="M-8-10H8v20H-8Z"></path><path fill="#fff6db" d="M-7-9H7V9H-7Z"></path>
+			<path fill="#ff762b" d="M-5-7H2v3h-7Z"></path><path
+				fill="#49495a"
+				d="M-5-1H5v1H-5zm0 3H3v1H-5zm0 3H1v1H-5Z"></path>
+		</g>
+	</defs>
+	<!-- Shared workbench and supports -->
+	<g fill="#858998">
+		{
+			agents.map((_, i) => (
+				<g transform={`translate(${50 + i * 100} 0)`}>
+					<path d="M-33 62h4v29h-4zm62 0h4v29h-4Z" opacity=".52" />
+					<path d="M-39 59H39v4H-39Zm6 41h5v8h-5zm61 0h5v8h-5Z" />
+					<path fill="#404254" d="M-39 62H39v2H-39Zm4 45h9v2h-9zm61 0h9v2h-9Z" />
+				</g>
+			))
+		}
+	</g>
+	<!-- The requester and their ticket -->
+	<g transform="translate(20 59)">
+		<path fill="#37384c" d="M-6-14H6V0H1v-8h-2v8h-6Z"></path>
+		<path fill="#ff8a29" d="M-7-28H6v16H-7zm-3 3h3v10h-3Z"></path>
+		<path fill="#ffc094" d="M-5-41H7v6h2v4H6v3H2v3h-6v-6h-3v-5h2ZM-10-15h3v4h-3Z"></path>
+		<path fill="#613828" d="M-8-41h2v-3H6v2h3v4H-1v4h-3v-2h-2v6h-2Z"></path>
+		<path fill="#242336" d="M3-37h2v3H3zM-7-3h8v3h-8zm8 0h8v3H1Z"></path>
+		<path fill="#fff1dc" d="M-4-28h6v2h-6Z"></path>
+		<path data-sleeve stroke="#ff8a29" stroke-width="5" fill="none" d="M3-23H13"></path>
+		<path data-hand stroke="#ffc094" stroke-width="4" fill="none" d="M13-23H20"></path>
+	</g>
+	<use data-request href="#ticket" x="43" y="29"></use>
+	<path fill="#b7531c" d="M34 43h30v16H34Z"></path>
+	<path fill="#ffad21" d="M35 46h28v12H35ZM33 42h32v4H33Z"></path>
+	<path fill="#ff762b" d="M34 46h30v2H34Z"></path>
+	<path fill="#fff" d="M42 50h14v6H42Z"></path>
+	<path fill="#6d4226" d="M45 52h8v2h-8Z"></path>
+	{
+		agents.map((paint, i) => (
+			<g
+				data-agent={i}
+				transform={i === 0 ? 'translate(79 59) scale(-.76 .76)' : `translate(${i * 100 + 34} 59)`}
+				style={`--paint:${paint}`}
+			>
+				<path fill="#878e9e" d="M-8-8h5v6h3v2h-9zm11 0h5v6h2v2H3Z" />
+				<path fill="var(--paint)" d="M-9-19H9v13H-9Z" />
+				<path fill="#f9f8f2" d="M-5-15h10v5H-5Z" />
+				<path fill="#404254" d="M-3-13h5v1h-5Z" />
+				<g data-head>
+					<path fill="#81889b" d="M-1-40h2v7h-2zm-14 12h30v8h-30Z" />
+					<path fill="var(--paint)" d="M-3-42h6v4h-6zm-9 10h2v-2h20v2h2v14h-2v2h-20v-2h-2Z" />
+					<path fill="#f9fbff" d="M-9-30h19v11H-9Z" />
+					<path fill="#202537" d="M-8-29H9v9H-8Z" />
+					<path data-eyes fill="var(--paint)" d="M-3-27h2v5h-2zm7 0h2v5H4Z" />
+					{i === 2 && (
+						<path
+							fill="#55468c"
+							d="M-14-30v-4h3v-2h22v2h3v4h-2v-2h-24v2zm-2 2h5v9h-5zm27 0h5v9h-5Z"
+						/>
+					)}
+					{i === 3 && <path fill="#f9fbff" d="M-10-27h20v1h-20zm9 0h2v6h-2Z" />}
+					{i === 4 && <path fill="#ffad21" d="M-14-31h2v-3h5v-2H7v2h5v3h3v2h-29Z" />}
+				</g>
+				<path data-arm stroke="#9199aa" stroke-width="4" fill="none" d="M7-14H15V-6H20" />
+				<path data-paw fill="var(--paint)" d="M17-9h6v5h-6Z" />
+			</g>
+		))
+	}
+	{
+		agents.slice(1).map((paint, i) => (
+			<g transform={`translate(${i * 100 + 166} 59)`} data-terminal>
+				<path fill="#747b90" d="M-2-14h4V-3h6v3H-8v-3h6Z" />
+				<path fill="#454b60" d="M-14-35h30v24h-30Z" />
+				<path fill="#171d2e" d="M-12-33h26v19h-26Z" />
+				<path fill="#b0b6c3" d="M-24-3h15v3h-15Z" />
+				<g data-screen fill={paint}>
+					{i === 0 && (
+						<>
+							<path d="M-9-30h10v2H-9zm0 5h2v2h-2zm0 4h2v2h-2Z" />
+							<path data-line fill="#fff" d="M-5-25H9v2H-5Z" />
+							<path data-line fill="#fff" d="M-5-21H6v2H-5Z" />
+						</>
+					)}
+					{i === 1 && (
+						<>
+							<path d="M-9-30h5v2h-5Z" />
+							<path data-line fill="#ffad21" d="M-2-30H9v2H-2Z" />
+							<path data-line d="M-5-26H7v2H-5Z" />
+							<g data-line>
+								<path d="M-5-22h7v2h-7Z" />
+								<path fill="#ffad21" d="M4-22h6v2H4Z" />
+							</g>
+							<path data-line fill="#ffad21" d="M-9-18h7v2h-7Z" />
+						</>
+					)}
+					{i === 2 && (
+						<>
+							<path data-check d="M-7-24h3v3h3v-3h3v-3h3v-3h4v5H6v3H3v3H0v2h-4v-2h-3Z" />
+							<path
+								data-fail
+								fill="#ff6740"
+								d="M-5-30h3v3h3v2h2v-2h3v-3h3v4H6v3H4v1h2v2h3v3H5v-2H2v-2H0v2h-2v2h-4v-3h3v-2h2v-2h-2v-2h-2Z"
+							/>
+						</>
+					)}
+					{i === 3 && (
+						<path data-launch d="M0-30h4v2h2v2h2v2h-4v5H0v-5h-4v-2h2v-2h2ZM-7-18h17v2H-7Z" />
+					)}
+				</g>
+				<path data-led fill={paint} d="M11-13h3v1h-3Z" />
+			</g>
+		))
+	}
+	<!-- The carrier moves with the belt, including the return trip after a failed test. -->
+	<svg x="0" y="91" width="500" height="10">
+		<rect data-belt x="-10" y="0" width="520" height="8" fill="url(#coding-rollers)"></rect>
+	</svg>
+	<path fill="#555b70" d="M0 89h500v2H0zm0 10h500v2H0Z"></path>
+	<g data-carrier transform="translate(50 79)">
+		<use href="#ticket"></use>
+		<path data-badge fill="#ff762b" d="M4 1h8v8H4Z"></path>
+	</g>
+</svg>
+<style>
+	.coding-line {
+		display: block;
+		width: 100%;
+		overflow: hidden;
+	}
+	[data-fail] {
+		display: none;
+	}
+	[data-screen],
+	[data-led] {
+		opacity: 0.58;
+	}
+</style>

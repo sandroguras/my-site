@@ -36,3 +36,9 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+
+## Contact form verification
+
+Create a Cloudflare Turnstile widget for sandroguras.dev. Set `PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel before building and redeploy after changing them. Only the site key is public.
+
+Local development uses Cloudflare's test keys if the public key is unset. The contact endpoint still sends email with configured Gmail credentials. Production keeps hCaptcha until the public Turnstile key is configured. Set both Turnstile keys together.
