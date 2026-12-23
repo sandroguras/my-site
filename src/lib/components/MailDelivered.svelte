@@ -30,12 +30,15 @@
 	.spark { opacity: 0; }
 	@media (prefers-reduced-motion: no-preference) {
 		.letter {
-			transform-origin: 31px 19px;
+			transform-box: fill-box;
+			transform-origin: center;
 			animation: deliver 560ms 260ms ease-in-out backwards;
 		}
 		.flag {
-			transform-origin: 39px 19px;
-			animation: raise 480ms 780ms ease-out backwards;
+			/* The gold pin at (7, -15) is one unit across and twelve down the flag. */
+			transform-box: fill-box;
+			transform-origin: 1px 12px;
+			animation: raise 400ms 780ms ease-in-out backwards;
 		}
 		.spark { animation: ping 540ms 1020ms ease-out; }
 	}
@@ -47,9 +50,7 @@
 	}
 	@keyframes raise {
 		0% { transform: rotate(90deg); }
-		55% { transform: rotate(-12deg); }
-		78% { transform: rotate(5deg); }
-		100% { transform: none; }
+		100% { transform: rotate(0deg); }
 	}
 	@keyframes ping {
 		0% { opacity: 0; }

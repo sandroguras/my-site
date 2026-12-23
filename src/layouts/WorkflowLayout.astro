@@ -50,13 +50,51 @@ const home = isHome ? '' : '/';
 		)}
 		<title>{title}</title>
 		<script is:inline>
-			const palette = new URLSearchParams(location.search).get('palette');
-			if (palette === 'paper' || palette === 'sky' || palette === 'ink' || palette === 'dark')
-				document.documentElement.dataset.palette = palette;
-			else if (palette === 'dominant' || palette === 'balanced') {
-				document.documentElement.dataset.palette = 'ink';
-				document.documentElement.dataset.split = palette;
-			}
+			(() => {
+				const url = new URL(location.href);
+				if (url.searchParams.has('palette')) {
+					url.searchParams.delete('palette');
+					history.replaceState(history.state, '', url);
+				}
+
+				const system = matchMedia('(prefers-color-scheme: dark)');
+				const root = document.documentElement;
+				let preference = null;
+				function applyTheme() {
+					const dark = preference ? preference === 'dark' : system.matches;
+					if (dark) root.dataset.palette = 'dark';
+					else delete root.dataset.palette;
+					root.style.colorScheme = dark ? 'dark' : 'light';
+					document.getElementById('theme')?.setAttribute('aria-pressed', String(dark));
+				}
+				function syncTheme() {
+					try {
+						const saved = localStorage.getItem('theme');
+						preference = saved === 'dark' || saved === 'light' ? saved : null;
+					} catch {
+						// Keep the current page usable when storage is blocked.
+					}
+					applyTheme();
+				}
+				syncTheme();
+				system.addEventListener('change', applyTheme);
+				window.addEventListener('storage', syncTheme);
+				window.addEventListener('pageshow', (event) => {
+					if (event.persisted) syncTheme();
+				});
+				document.addEventListener('DOMContentLoaded', () => {
+					applyTheme();
+					document.getElementById('theme').addEventListener('click', () => {
+						preference = root.dataset.palette === 'dark' ? 'light' : 'dark';
+						applyTheme();
+						try {
+							localStorage.setItem('theme', preference);
+						} catch {
+							// The selection applies to this page only.
+						}
+					});
+				});
+			})();
 		</script>
 	</head>
 	<body id="top">
