@@ -9,14 +9,27 @@ import geist from '../mockup/geist-latin-wght-normal.woff2?url';
 interface Props {
 	title: string;
 	description: string;
+	notFound?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, notFound = false } = Astro.props;
 const isHome = Astro.url.pathname === '/';
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const image = new URL(isHome ? '/og/home.png' : '/og/blog.png', Astro.site).href;
-const imageAlt = isHome
+const image = new URL(isHome || notFound ? '/og/home.png' : '/og/blog.png', Astro.site).href;
+const imageAlt = isHome || notFound
 	? 'Sandro Guras — I build AI workflows for busy teams. Explore workflows.'
 	: 'Sandro Guras — Notes on AI & automation. Read the blog.';
+const siteInfo = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: 'Sandro Guras',
+	url: Astro.site?.href,
+	author: {
+		'@type': 'Person',
+		name: 'Sandro Guras',
+		jobTitle: 'AI Developer & Process Automator',
+		sameAs: ['https://www.linkedin.com/in/gurasan/']
+	}
+};
 const onVercel = process.env.VERCEL === '1';
 const home = isHome ? '' : '/';
 ---
@@ -25,13 +38,18 @@ const home = isHome ? '' : '/';
 <html lang="en">
 	<head>
 		<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+		<meta name="theme-color" content="#fbfbf8" />
+		<meta name="author" content="Sandro Guras" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin="anonymous" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<link rel="canonical" href={canonical} />
+		{notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonical.href} />
+		{!notFound && <meta property="og:url" content={canonical.href} />}
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Sandro Guras" />
 		<meta property="og:image" content={image} />
@@ -48,6 +66,7 @@ const home = isHome ? '' : '/';
 				<noscript><link rel="stylesheet" href={sections} /></noscript>
 			</>
 		)}
+		{isHome && <script type="application/ld+json" is:inline set:html={JSON.stringify(siteInfo)} />}
 		<title>{title}</title>
 		<script is:inline>
 			(() => {
@@ -64,6 +83,7 @@ const home = isHome ? '' : '/';
 					const dark = preference ? preference === 'dark' : system.matches;
 					if (dark) root.dataset.palette = 'dark';
 					else delete root.dataset.palette;
+					document.querySelector('meta[name="theme-color"]').content = dark ? '#101013' : '#fbfbf8';
 					root.style.colorScheme = dark ? 'dark' : 'light';
 					document.getElementById('theme')?.setAttribute('aria-pressed', String(dark));
 				}
@@ -113,7 +133,7 @@ const home = isHome ? '' : '/';
 				>
 				<symbol id="bot" viewBox="0 0 24 24">
 					<path
-						fill="#141829"
+						fill="var(--robot-outline, #141829)"
 						d="M9 0h3v3h-1v2h7v2h2v7h-2v2h-3v2h6v2h-8v2h2v2h-5v-3H8v3H3v-2h2v-6H3v-2H1V7h2V5h7V3H9Z"
 					></path>
 					<path fill="#62acfa" d="M3 7h15v7H3zm3 9h7v4H6Z"></path><path
@@ -136,7 +156,7 @@ const home = isHome ? '' : '/';
 			<nav id="links">
 				<a href={home + '#services'}>Services</a>
 				<a href={home + '#about'}>About</a>
-				<a href="/blog" aria-current={isHome ? undefined : 'page'}>Blog</a>
+				<a href="/blog" aria-current={isHome || notFound ? undefined : 'page'}>Blog</a>
 			</nav>
 			<button id="theme" aria-label="Dark theme" aria-pressed="false" title="Toggle light and dark">
 				<svg

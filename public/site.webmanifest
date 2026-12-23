@@ -7,7 +7,22 @@
 			"src": "/favicon.svg",
 			"sizes": "any",
 			"type": "image/svg+xml"
+		},
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
 		}
 	],
-	"display": "standalone"
+	"display": "standalone",
+	"id": "/",
+	"scope": "/",
+	"background_color": "#fbfbf8",
+	"theme_color": "#fbfbf8",
+	"description": "Custom AI tools and workflow automation by Sandro Guras."
 }
