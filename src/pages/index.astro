@@ -45,9 +45,9 @@ const platforms = [
 const flows = [
 	{
 		id: 'planning',
-		tab: 'Project planning',
+		tab: 'Ticket generation',
 		title: 'Turn a brief into tickets',
-		body: 'Give the planner a feature request. It reads your codebase, writes PLAN.md and breaks the work into GitHub issues.',
+		body: 'AI turns feature requests into actionable tickets, complete with technical requirements, acceptance criteria and dependencies.',
 		steps: [
 			'A customer asks for a CSV export of filtered orders.',
 			'The planner maps the order filters, permissions and download code.',
@@ -56,9 +56,9 @@ const flows = [
 	},
 	{
 		id: 'features',
-		tab: 'Feature development',
+		tab: 'AI coding agents',
 		title: 'Build features from the backlog',
-		body: 'A coding agent picks up a ticket, makes the change on a branch and opens a pull request with tests and a working preview.',
+		body: 'Autonomous coding agents pick up tickets, write code, add tests and open pull requests for review.',
 		steps: [
 			'A ticket asks for saved filters on the orders page.',
 			'The agent stores filters in the URL and restores them on reload.',
@@ -67,9 +67,9 @@ const flows = [
 	},
 	{
 		id: 'bugs',
-		tab: 'Testing & bug fixes',
+		tab: 'Automated bug fixes',
 		title: 'Catch bugs and fix the cause',
-		body: 'When a check fails, the tester sends the failing case back to the coding agent. The fix goes through the same checks again.',
+		body: 'AI investigates failed tests, identifies the root cause, implements fixes and reruns checks until they pass.',
 		steps: [
 			'A CSV test finds that a comma in a customer name creates an extra column.',
 			'The agent fixes field quoting and adds the failing name as a regression test.',
@@ -78,9 +78,9 @@ const flows = [
 	},
 	{
 		id: 'releases',
-		tab: 'Releases',
+		tab: 'Release automation',
 		title: 'Ship and verify each release',
-		body: 'I connect your repository to your deployment tools. You choose which changes ship automatically and which need approval.',
+		body: 'AI prepares release notes, deploys approved changes, verifies production and alerts your team if something goes wrong.',
 		steps: [
 			'The release agent groups the merged tickets and drafts release notes.',
 			'It deploys to staging and runs a sample order export.',
