@@ -41,4 +41,19 @@ You can preview the production build with `npm run preview`.
 
 Create a Cloudflare Turnstile widget for sandroguras.dev. Set `PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel before building and redeploy after changing them. Only the site key is public.
 
-Local development uses Cloudflare's test keys if the public key is unset. The contact endpoint still sends email with configured Gmail credentials. Production keeps hCaptcha until the public Turnstile key is configured. Set both Turnstile keys together.
+Local development uses Cloudflare's test keys if the public key is unset. Production keeps hCaptcha until the public Turnstile key is configured. Set both Turnstile keys together.
+
+## Telegram delivery
+
+Create a dedicated bot with [BotFather](https://t.me/BotFather) and press Start in your private chat with the new bot. Set these server-only variables in Vercel Production and redeploy.
+
+- `TELEGRAM_BOT_TOKEN` holds the bot token. Mark it sensitive.
+- `TELEGRAM_CHAT_ID` holds your private chat's numeric ID.
+
+To find your chat ID with a new bot, put the token in your ignored local `.env`, message the bot, then run this locally. It prints only private chat IDs. Verify the recipient before configuring delivery.
+
+```sh
+node --env-file=.env --input-type=module -e 'try { const data = await (await fetch("https://api.telegram.org/bot"+process.env.TELEGRAM_BOT_TOKEN+"/getUpdates")).json(); if (!data.ok) throw Error(); console.log([...new Set(data.result.map(u=>u.message?.chat).filter(c=>c?.type==="private").map(c=>c.id))]); } catch { console.error("Could not read Telegram updates"); }'
+```
+
+The endpoint forwards the visitor's name, email and message after verification. Local development with both Telegram variables configured sends real messages.

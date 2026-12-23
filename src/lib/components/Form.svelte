@@ -126,12 +126,22 @@
 		isSubmitting = true;
 		try {
 			const response = await fetch('/api/contact', { method: 'POST', body });
-			if (!response.ok) throw new Error('Contact request failed');
+			if (!response.ok) {
+				const result = await response.json().catch(() => null);
+				if (result?.message === 'Verification failed') {
+					error = 'Verification expired or failed. Please try again.';
+				} else if (result?.message === 'Form data validation failed') {
+					error = 'Please check your name, email address and message.';
+				} else {
+					error = 'The contact service is temporarily unavailable. Please try again later.';
+				}
+				throw new Error('Contact request failed');
+			}
 			formSubmitted = true;
 			api()?.remove(widget);
 			widget = undefined;
 		} catch {
-			error = 'Your message could not be sent. Please verify again and retry.';
+			error ||= 'Could not reach the contact service. Check your connection and try again.';
 			token = '';
 			if (widget !== undefined) api()?.reset(widget);
 		} finally {
@@ -148,7 +158,7 @@
 					<input
 						type="text"
 						class="input form-control"
-						id="nameContact"
+						id="nameContact" maxlength="150"
 						name="nameContact"
 						aria-label="Full name"
 						placeholder="Full name"
@@ -163,7 +173,7 @@
 					<input
 						type="email"
 						class="input form-control"
-						id="emailContact"
+						id="emailContact" maxlength="254"
 						name="emailContact"
 						aria-label="Email address"
 						placeholder="Email address"

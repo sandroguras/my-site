@@ -1,45 +1,46 @@
 import type { APIRoute } from 'astro';
-import sanitizeHtml from 'sanitize-html';
-import nodemailer from 'nodemailer';
 import { testing, turnstile } from '$lib/contactCaptcha';
-import dotenv from 'dotenv';
 
-dotenv.config();
+if (import.meta.env.DEV) {
+	const { config } = await import('dotenv');
+	config();
+}
 
 export const prerender = false;
 
 const maxMessageLength = 500;
 
 export const POST: APIRoute = async ({ request }) => {
-	const formData = await request.formData();
-	const name = formData.get('name');
-	const email = formData.get('email');
-	const message = formData.get('message');
-	const token = formData.get('token');
+	const formData = await request.formData().catch(() => null);
+	const field = (key: string) => {
+		const value = formData?.get(key);
+		return typeof value === 'string' ? value.trim() : '';
+	};
+	const name = field('name');
+	const email = field('email');
+	const message = field('message');
+	const token = field('token');
 
+	// Keep the sender fields on separate lines in the Telegram notification.
 	if (
-		typeof name !== 'string' ||
-		typeof email !== 'string' ||
-		typeof message !== 'string' ||
-		typeof token !== 'string' || !token.trim() || token.length > 2048
+		!name ||
+		name.length > 150 ||
+		/[\r\n\0]/.test(name) ||
+		email.length > 254 ||
+		!/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) ||
+		!message ||
+		message.length > maxMessageLength ||
+		!token ||
+		token.length > 2048
 	) {
-		return new Response(JSON.stringify({ message: 'Form data validation failed' }), {
-			status: 400
-		});
+		return Response.json({ message: 'Form data validation failed' }, { status: 400 });
 	}
-
-	let truncatedMessage = message;
-	if (message.length > maxMessageLength) {
-		truncatedMessage = message.slice(0, maxMessageLength);
-	}
-
-	const sanitizedName = sanitizeHtml(name);
-	const sanitizedEmail = sanitizeHtml(email);
-	const sanitizedMessage = sanitizeHtml(truncatedMessage);
 
 	const secretKey = testing
 		? '1x0000000000000000000000000000000AA'
-		: turnstile ? process.env.TURNSTILE_SECRET_KEY : process.env.HCAPTCHA_SECRET_KEY;
+		: turnstile
+			? process.env.TURNSTILE_SECRET_KEY
+			: process.env.HCAPTCHA_SECRET_KEY;
 	const endpoint = turnstile
 		? 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 		: 'https://api.hcaptcha.com/siteverify';
@@ -61,30 +62,34 @@ export const POST: APIRoute = async ({ request }) => {
 		return unavailable();
 	}
 
-	const transporter = nodemailer.createTransport({
-		service: 'gmail',
-		host: 'smtp.gmail.com',
-		port: 587,
-		secure: false,
-		auth: {
-			user: process.env.GMAIL_USER,
-			pass: process.env.GMAIL_PASSWORD
-		}
-	});
-
-	const mailOptions = {
-		from: process.env.GMAIL_USER,
-		to: process.env.GMAIL_USER,
-		replyTo: sanitizedEmail,
-		subject: `Contact Form Submission from ${sanitizedName}`,
-		text: `Name: ${sanitizedName}\nEmail: ${sanitizedEmail}\nMessage: ${sanitizedMessage}`
-	};
+	const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+	const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+	const deliveryError = () => Response.json({ message: 'Delivery unavailable' }, { status: 503 });
+	if (!botToken || !chatId) {
+		console.error('Contact form Telegram configuration missing');
+		return deliveryError();
+	}
 
 	try {
-		await transporter.sendMail(mailOptions);
-		return new Response(JSON.stringify({ message: 'Email sent successfully' }), { status: 200 });
-	} catch (err) {
-		console.error('Error sending email:', err);
-		return new Response(JSON.stringify({ message: 'Error sending email' }), { status: 500 });
+		const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				chat_id: chatId,
+				text: `New message from sandroguras.dev\n\nName: ${name}\nEmail: ${email}\n\n${message}`,
+				link_preview_options: { is_disabled: true }
+			}),
+			redirect: 'error',
+			signal: AbortSignal.timeout(8000)
+		});
+		if (!response.ok || (await response.json())?.ok !== true) {
+			console.error('Contact form Telegram delivery rejected', response.status);
+			return deliveryError();
+		}
+		return Response.json({ message: 'Message sent' });
+	} catch {
+		// The URL contains the bot token. Never log raw fetch errors.
+		console.error('Contact form Telegram request failed');
+		return deliveryError();
 	}
 };
