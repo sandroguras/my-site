@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MailDelivered from './MailDelivered.svelte';
 	import { onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { sineOut } from 'svelte/easing';
@@ -211,6 +212,7 @@
 	</div>
 {:else}
 	<div class="thank-you-message" role="status">
+		<MailDelivered />
 		<h3>Thank you!</h3>
 		<p>Your message was sent. I’ll be in touch soon.</p>
 	</div>
