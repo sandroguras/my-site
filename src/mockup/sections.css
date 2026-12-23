@@ -1,0 +1,376 @@
+#services h2 {
+	padding: 10rem 1rem 5rem;
+}
+.grid {
+	max-width: 108rem;
+	margin: auto;
+	display: grid;
+	border-block: var(--line);
+	padding-inline: var(--pad);
+}
+.services {
+	grid-template-columns: minmax(13.625rem, 22%) 1fr;
+	align-items: start;
+}
+.services select {
+	display: none;
+}
+aside {
+	padding: 2.5rem 1.5rem 2.5rem 0;
+}
+aside a {
+	display: block;
+	padding: 0.625rem 0.75rem;
+	border-bottom: var(--line);
+	color: #616164;
+}
+aside a.active {
+	background: var(--soft);
+	color: var(--ink);
+	box-shadow: inset 0.1875rem 0 var(--accent);
+}
+.workflows {
+	align-self: stretch;
+	display: grid;
+	border-inline: var(--line);
+}
+article {
+	display: grid;
+	grid-template-columns: 1.1fr 1fr;
+	align-items: center;
+	padding: var(--pad);
+	gap: var(--pad);
+	min-height: 28.75rem;
+	scroll-margin-top: 3.75rem;
+}
+article[hidden] {
+	display: none;
+}
+.copy p {
+	margin: 1rem 0 1.5rem;
+}
+.copy ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	counter-reset: example;
+}
+.copy li {
+	display: grid;
+	grid-template-columns: 3ch 1fr;
+	gap: 0.75rem;
+	padding: 0.75rem 0;
+	border-top: var(--line);
+	margin: 0;
+}
+.copy li:before {
+	counter-increment: example;
+	content: counter(example, decimal-leading-zero);
+	font:
+		500 0.8125rem/1.8 'JetBrains Mono Variable',
+		monospace;
+}
+.copy ol {
+	font-size: 0.9375rem;
+}
+.art,
+.about img {
+	background-color: var(--tile, #ffb62d);
+	background-image: conic-gradient(
+		#ffffff25 25%,
+		transparent 0 50%,
+		#ffffff25 0 75%,
+		transparent 0
+	);
+	background-size: 5vw 5vw;
+}
+.art {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: 1.12;
+	container-type: inline-size;
+}
+#on-premises {
+	--tile: #aacbf9;
+}
+#chatbots {
+	--tile: #ffcb88;
+}
+#ai-training {
+	--tile: #cabaff;
+}
+.service-icon {
+	width: 62%;
+	max-height: 80%;
+}
+@media (max-width: 65.625rem) {
+	.service-icon {
+		width: 45%;
+	}
+}
+#inbox {
+	--tile: #88c7fd;
+}
+#planning {
+	--tile: #b6ddff;
+}
+#features {
+	--tile: #c9bbff;
+}
+#bugs {
+	--tile: #8ce4c5;
+}
+#releases {
+	--tile: #ffc46a;
+}
+.art canvas {
+	width: 79%;
+	image-rendering: pixelated;
+}
+#notes {
+	--tile: #65dcad;
+}
+.art > div {
+	background: white;
+	border: 0.55cqw solid #1a1b29;
+	position: relative;
+	box-shadow: 1cqw 1cqw #19192822;
+}
+.art i {
+	display: block;
+	background: #d3d3d4;
+	height: 1.2cqw;
+	margin: 2cqw 3cqw;
+}
+.window {
+	width: 48%;
+	height: 49%;
+	border-radius: 1cqw;
+}
+.window b {
+	display: block;
+	font-size: 1.8cqw;
+	letter-spacing: 0;
+	padding: 1cqw 2cqw;
+	color: #f58032;
+	border-bottom: 0.4cqw solid;
+}
+.window svg {
+	position: absolute;
+	width: 14cqw;
+	height: 14cqw;
+	bottom: -3cqw;
+	right: -5cqw;
+}
+.paper {
+	width: 24%;
+	height: 58%;
+	padding-top: 5cqw;
+}
+.paper span {
+	position: absolute;
+	bottom: 0;
+	right: -4cqw;
+	width: 12cqw;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	border: 1cqw solid;
+	background: #c9faffb0;
+}
+.paper span:after {
+	content: '';
+	position: absolute;
+	background: #19191b;
+	width: 2cqw;
+	height: 9cqw;
+	transform: rotate(-45deg);
+	right: -3cqw;
+	bottom: -7cqw;
+}
+.calendar {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 1.4cqw;
+	padding: 3cqw;
+	border-radius: 1cqw;
+	border-top: 6cqw solid #ff762b !important;
+}
+.calendar b {
+	width: 5cqw;
+	height: 5cqw;
+	background: #efefeb;
+	color: #176549;
+	text-align: center;
+	font-size: 5cqw;
+	line-height: 1;
+}
+.about > * {
+	padding: var(--pad);
+	border-left: var(--line);
+	font-size: 1.25rem;
+}
+.about > :last-child {
+	border-right: var(--line);
+}
+.testimonials {
+	background: var(--soft);
+	text-align: center;
+	padding: clamp(4rem, 8vw, 7.5rem) 1rem clamp(2.75rem, 6vw, 5.5rem);
+}
+.testimonials .swiper-wrapper {
+	display: flex;
+	transition-property: transform;
+}
+.testimonials .swiper-slide {
+	width: 100%;
+	flex-shrink: 0;
+}
+.testimonials .swiper-notification {
+	position: absolute;
+	overflow: hidden;
+	width: 0.0625rem;
+	height: 0.0625rem;
+	clip-path: inset(50%);
+}
+.testimonials .swiper {
+	overflow: hidden;
+	touch-action: pan-y;
+	position: relative;
+	margin: auto;
+	max-width: 47.5rem;
+}
+.testimonials figure {
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.testimonials blockquote {
+	font-size: clamp(1rem, 4.65vw, 2rem);
+	line-height: 1.26;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+.testimonials figcaption {
+	margin-top: 1.75rem;
+}
+.quote-controls,
+.quote-pages {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.quote-controls {
+	margin-top: 1.375rem;
+	gap: 0.625rem;
+}
+.quote-controls button {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+}
+.quote-next svg {
+	transform: scaleX(-1);
+}
+.quote-pages button {
+	width: 1.5rem;
+}
+.quote-pages button::before {
+	content: '';
+	width: 0.5rem;
+	height: 0.5rem;
+	background: currentColor;
+	opacity: 0.25;
+}
+.quote-pages .swiper-pagination-bullet-active::before,
+.quote-pages button:hover::before {
+	background: var(--accent);
+	opacity: 1;
+}
+.quote-controls button:hover {
+	color: var(--accent);
+}
+.about {
+	grid-template-columns: 1fr 1fr 2fr;
+}
+.about h2 {
+	font: inherit;
+	text-align: left;
+}
+.about img {
+	width: 100%;
+	max-width: 18.125rem;
+	height: auto;
+	display: block;
+}
+.about div:last-child {
+	align-self: center;
+	font-size: 1.125rem;
+}
+@media (max-width: 65.625rem) {
+	article {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+	.art {
+		aspect-ratio: 2;
+		order: -1;
+	}
+	.art canvas {
+		width: 54%;
+	}
+
+	.about {
+		grid-template-columns: 1fr 2fr;
+	}
+	.about h2 {
+		display: none;
+	}
+}
+@media (max-width: 48rem) {
+	.end h2,
+	.about h3 {
+		font-size: 1.75rem;
+		line-height: 2.25rem;
+	}
+	#services h2 {
+		padding: 5rem 0 2.5rem;
+	}
+	.services {
+		display: block;
+	}
+	aside {
+		display: none;
+	}
+	.services select {
+		display: block;
+		width: 100%;
+		padding: 0.875rem 0.75rem;
+		font: inherit;
+		color: var(--ink);
+		background: var(--soft);
+		border: var(--line);
+	}
+	article {
+		padding-block: 1.25rem;
+	}
+	.art,
+	.about img {
+		background-size: 12vw 12vw;
+	}
+	.about {
+		grid-template-columns: 1fr;
+	}
+	.about > * {
+		border: 0 !important;
+	}
+	.about img {
+		width: 10rem;
+	}
+	.about {
+		padding-block: 1.25rem;
+	}
+}

@@ -1,54 +1,95 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedPosts } from '$lib/publishedPosts';
+import WorkflowLayout from '../../layouts/WorkflowLayout.astro';
 import { formatDate } from '$lib/utils/dateUtils';
 
-const allPosts = await getCollection('blog');
-const posts = allPosts
-	.map((entry) => ({
-		slug: entry.id,
-		listName: entry.data.listName,
-		thumb: entry.data.thumb,
-		category: entry.data.category,
-		date: entry.data.date,
-		excerpt: entry.data.excerpt
-	}))
-	.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+const posts = (await publishedPosts()).sort(
+	(a, b) => Date.parse(b.data.date) - Date.parse(a.data.date)
+);
 ---
 
-<BaseLayout>
-	<div class="news-grid">
+<WorkflowLayout
+	title="Blog — Sandro Guras"
+	description="Notes from Sandro Guras on building AI tools and automating everyday work."
+>
+	<main class="journal">
+		<h1>Blog</h1>
+		<p>Notes on AI development and process automation.</p>
 		{
-			posts.map((post) => (
-				<article class="news-item box">
-					<div class="news-item__image-wrap">
-						<a class="news-item__link" href={`/blog/${post.slug}`}>
-							<img
-								class="cover"
-								src={post.thumb.src}
-								alt={post.thumb.alt}
-								width={post.thumb.width}
-								height={post.thumb.height}
-								loading="lazy"
-							/>
+			posts.length ? (
+				<section aria-label="Articles">
+					{posts.map(({ id, data }) => (
+						<a href={`/blog/${id}`}>
+							<time datetime={data.date}>{formatDate(data.date)}</time>
+							<h2>
+								{data.listName}
+								<svg class="pixel-arrow" aria-hidden="true">
+									<use href="#pixel-arrow" />
+								</svg>
+							</h2>
+							<p>{data.excerpt}</p>
 						</a>
-					</div>
-					<div class="news-item__caption">
-						<div class="news-item__date">
-							<span>{post.category}</span>
-							{formatDate(post.date)}
-						</div>
-						<h2 class="title title--h2">
-							<a href={`/blog/${post.slug}`}>{post.listName}</a>
-						</h2>
-						<p>{post.excerpt}</p>
-					</div>
-				</article>
-			))
+					))}
+				</section>
+			) : (
+				<div class="draft">
+					<svg viewBox="0 0 40 32" aria-hidden="true" shape-rendering="crispEdges">
+						<path fill="#838da4" d="M9 0h22v16H9z" />
+						<path fill="#fffdf7" d="M10 1h20v14H10z" />
+						<path fill="#222636" d="M13 4h11v2H13zm0 4h7v1h-7zm9 0h4v1h-4z" />
+						<path fill="#ff5229" d="M27 7h1v3h-1z" />
+						<path fill="#222636" d="M1 13h38v3H1zm4 15h30v4H5z" />
+						<path fill="#ff5229" d="M5 12h5v4h20v-4h5v7h3v4h2v7H0v-7h2v-4h3z" />
+						<path fill="#ff9025" d="M2 23h36v5H2z" />
+						<path fill="#222636" d="M6 19h28v7H6z" />
+						<path stroke="#fffdf7" stroke-width="2" stroke-dasharray="2 2" d="M7 21h26M9 24h22" />
+						<path fill="#ffb000" d="M0 12h3v5H0zm37 0h3v5h-3zM13 27h14v2H13z" />
+					</svg>
+					<p>First post coming soon.</p>
+				</div>
+			)
 		}
-	</div>
-</BaseLayout>
+	</main>
+</WorkflowLayout>
 
-<style lang="scss">
-	@use 'styles/app/news';
+<style>
+	.journal {
+		min-height: calc(100svh - 18rem);
+		padding: clamp(4rem, 9vw, 9rem) var(--pad);
+		text-align: center;
+		border-bottom: var(--line);
+	}
+	.journal > p {
+		font-size: clamp(1.125rem, 2vw, 1.5rem);
+		margin: 1.25rem auto 0;
+		text-wrap: balance;
+	}
+	.draft,
+	section {
+		margin: clamp(4rem, 8vw, 8rem) auto 0;
+		max-width: 56rem;
+	}
+	.draft svg {
+		width: 7.5rem;
+		margin-bottom: 1rem;
+	}
+	.draft p,
+	time {
+		margin-inline: auto;
+		font:
+			0.9rem/1.5 'JetBrains Mono Variable',
+			monospace;
+	}
+	section a {
+		display: block;
+		text-align: left;
+		border-top: var(--line);
+		padding: 2rem 1rem;
+	}
+	h2 {
+		text-align: left;
+		font-size: 2rem;
+		line-height: 1.2;
+		margin: 0.75rem 0;
+	}
 </style>

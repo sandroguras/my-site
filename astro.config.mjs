@@ -6,23 +6,23 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
 	site: 'https://davidguras.dev',
 	adapter: vercel(),
-	integrations: [svelte({ preprocess: vitePreprocess() }), sitemap()],
+	build: { inlineStylesheets: 'always' },
+	integrations: [
+		svelte({ preprocess: vitePreprocess() }),
+		sitemap({
+			filter: (url) => {
+				const path = new URL(url).pathname.replace(/\/$/, '');
+				return (
+					!path.endsWith('-preview') &&
+					path !== '/resume' && path !== '/contact' && path !== '/David_Guras_resume.pdf' &&
+					path !== '/blog/sveltekit-installation-tutorial'
+				);
+			}
+		})
+	],
 	markdown: {
 		shikiConfig: {
 			theme: 'one-dark-pro'
-		}
-	},
-	vite: {
-		define: {
-			__BUILD_TIME__: JSON.stringify(Date.now())
-		},
-		css: {
-			preprocessorOptions: {
-				scss: {
-					loadPaths: ['src'],
-					additionalData: '@use "global" as *;'
-				}
-			}
 		}
 	}
 });

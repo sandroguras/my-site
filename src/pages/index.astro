@@ -1,141 +1,331 @@
 ---
-import { getImage } from 'astro:assets';
-import { getCollection, getEntry } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Expertise from '$lib/components/Expertise.astro';
-import Carousel from '$lib/components/Carousel.astro';
-import type { Expertise as ExpertiseType } from '#types/Expertise';
-import type { ReviewData as ReviewDataType, ClientData as ClientType } from '#types/Carousel';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Factory from '../mockup/Factory.astro';
+import Delivery from '../mockup/Delivery.astro';
+import portrait from '../images/sandro-guras-white-polo.png';
+import claude from '../mockup/claude-color.svg?no-inline';
+import openai from '../mockup/openai.svg?no-inline';
+import gemini from '../mockup/gemini-color.svg?no-inline';
+import notion from '../mockup/notion.svg?no-inline';
+import github from '../mockup/github.svg?no-inline';
+import n8n from '../mockup/n8n-color.svg?no-inline';
+import WorkflowLayout from '../layouts/WorkflowLayout.astro';
+import '../mockup/delivery.css';
 
-const aboutEntry = await getEntry('site', 'about');
+import serverIcon from '../mockup/on-premises.svg?no-inline';
+import chatIcon from '../mockup/chatbots.svg?no-inline';
+import trainingIcon from '../mockup/ai-training.svg?no-inline';
 
-const expertise: ExpertiseType = {
-	heading: 'My Expertise',
-	expertiseCases: [
-		{
-			name: 'Web Development',
-			icon: '/images/icons/icon-dev.svg',
-			iconAlt: 'Web Development',
-			description: 'Professional-grade website development.'
-		},
-		{
-			name: 'Project Management',
-			icon: '/images/icons/icon-design.svg',
-			iconAlt: 'Project Management',
-			description: 'Planning, organizing, executing, and fulfilling web projects.'
-		},
-		{
-			name: 'Web Apps',
-			icon: '/images/icons/icon-framework.svg',
-			iconAlt: 'Web Apps',
-			description: 'Web applications development with Laravel, Symfony and Ruby on Rails.'
-		},
-		{
-			name: 'AI-Orchestrated Development',
-			icon: '/images/icons/icon-sparkle.svg',
-			iconAlt: 'AI-Orchestrated Development',
-			description: 'Directing AI coding agents to design, build, and ship production web apps.'
-		}
-	]
+const serviceIcons: Record<string, string> = {
+	'on-premises': serverIcon,
+	chatbots: chatIcon,
+	'ai-training': trainingIcon
 };
 
-const testimonialEntries = (await getCollection('testimonials')).sort(
-	(a, b) => a.data.order - b.data.order
-);
-const testimonials: ReviewDataType[] = await Promise.all(
-	testimonialEntries.map(async (entry) => {
-		const avatar = await getImage({ src: entry.data.image, width: 160, height: 160 });
-		return {
-			name: entry.data.name,
-			image: avatar.src,
-			imageWidth: avatar.attributes.width,
-			imageHeight: avatar.attributes.height,
-			imageAlt: entry.data.imageAlt,
-			shortCopy: entry.data.shortCopy,
-			copy: entry.rendered?.html ?? '',
-			reviewDate: entry.data.reviewDate
-		};
-	})
-);
-
-const clients: ClientType[] = [
+const excerpts: Record<string, string> = {
+	'chris-bartlett': "He led the Web Development department of several developers and contractors to many successes…",
+	'alex-radulescu':
+		'He continuously improved the system, bringing down release downtimes from 30-40 minutes to 0 seconds…',
+	'mike-dulik': 'His innovative nature helped to transform our dev practice…',
+	'simion-nacu':
+		'He will make a very good addition to any team looking for a strong creative professional.'
+};
+const reviews = (await getCollection('testimonials'))
+	.filter((review) => excerpts[review.id])
+	.sort((a, b) => a.data.order - b.data.order);
+const platforms = [
+	['Claude', claude],
+	['ChatGPT', openai],
+	['Gemini', gemini],
+	['Notion', notion],
+	['n8n', n8n],
+	['GitHub', github]
+];
+const flows = [
 	{
-		link: 'https://greymass.com/',
-		logo: '/images/clients/greymass-color.svg',
-		logoAlt: 'Greymass logo'
+		id: 'planning',
+		tab: 'Project planning',
+		title: 'Turn a brief into tickets',
+		body: 'Give the planner a feature request. It reads your codebase, writes PLAN.md and breaks the work into GitHub issues.',
+		steps: [
+			'A customer asks for a CSV export of filtered orders.',
+			'The planner maps the order filters, permissions and download code.',
+			'It creates three linked tickets for the button, the CSV writer and the download tests.'
+		]
 	},
 	{
-		link: 'https://bullish.com',
-		logo: '/images/clients/bullish-color.svg',
-		logoAlt: 'Bullish logo'
+		id: 'features',
+		tab: 'Feature development',
+		title: 'Build features from the backlog',
+		body: 'A coding agent picks up a ticket, makes the change on a branch and opens a pull request with tests and a working preview.',
+		steps: [
+			'A ticket asks for saved filters on the orders page.',
+			'The agent stores filters in the URL and restores them on reload.',
+			'Your team gets a preview link and a test showing that shared links work.'
+		]
 	},
 	{
-		link: 'https://b1.com',
-		logo: '/images/clients/b1-color.svg',
-		logoAlt: 'b1 logo'
+		id: 'bugs',
+		tab: 'Testing & bug fixes',
+		title: 'Catch bugs and fix the cause',
+		body: 'When a check fails, the tester sends the failing case back to the coding agent. The fix goes through the same checks again.',
+		steps: [
+			'A CSV test finds that a comma in a customer name creates an extra column.',
+			'The agent fixes field quoting and adds the failing name as a regression test.',
+			'The tester reruns the full suite and attaches the results to the pull request.'
+		]
 	},
 	{
-		link: 'https://about.voice.com/company/',
-		logo: '/images/clients/voice-color.svg',
-		logoAlt: 'Voice logo'
+		id: 'releases',
+		tab: 'Releases',
+		title: 'Ship and verify each release',
+		body: 'I connect your repository to your deployment tools. You choose which changes ship automatically and which need approval.',
+		steps: [
+			'The release agent groups the merged tickets and drafts release notes.',
+			'It deploys to staging and runs a sample order export.',
+			'After approval, it deploys to production, checks the download and alerts the team if it fails.'
+		]
 	},
 	{
-		link: 'https://eos.io',
-		logo: '/images/clients/eosio-color.svg',
-		logoAlt: 'eosio logo'
+		id: 'on-premises',
+		tab: 'On-premises AI',
+		title: 'Run custom AI on your own servers',
+		body: 'I set up AI on your hardware so your team can work with sensitive documents inside your network.',
+		steps: [
+			'We choose a model that fits your hardware and test it on a typical task.',
+			'I deploy it behind your sign-in system and connect approved internal tools.',
+			'We test access with different staff roles and set up monitoring and updates.'
+		]
 	},
 	{
-		link: 'https://grafik.agency',
-		logo: '/images/clients/grafik-color.svg',
-		logoAlt: 'Grafik logo'
+		id: 'chatbots',
+		tab: 'Custom chatbots',
+		title: 'Give customers a chatbot that can act',
+		body: 'I build AI chatbots for your website or team chat. They can answer questions, look up records and hand complex cases to a person.',
+		steps: [
+			'A signed-in customer asks where their order is.',
+			'The chatbot checks the order and shares the latest tracking update.',
+			'If the shipment is overdue, it opens a support ticket with the order details and conversation.'
+		]
+	},
+	{
+		id: 'ai-training',
+		tab: 'AI training',
+		title: 'Train AI on your knowledge base',
+		body: 'I use your internal guides, policies and expert answers to train AI for your business. I connect it to the latest documents so it can cite its sources.',
+		steps: [
+			'We select approved material and turn real questions into training examples.',
+			'I fine-tune the model on those examples and test it on questions it hasn’t seen.',
+			'Your experts review answers and citations, including cases where the AI should ask for help.'
+		]
+	},
+	{
+		id: 'inbox',
+		tab: 'Inbox triage',
+		title: 'Sort incoming mail',
+		body: 'AI sorts requests by topic and drafts replies for your team to review.',
+		steps: [
+			'A customer sends a billing question.',
+			'AI labels it and drafts a response using your help articles.',
+			'Your billing team checks the draft before sending it.'
+		]
+	},
+	{
+		id: 'docs',
+		tab: 'Document review',
+		title: 'Review documents',
+		body: 'AI pulls deadlines and action items from contracts and flags missing details.',
+		steps: [
+			'A contract arrives in a shared folder.',
+			'AI extracts dates and links them to the source clauses.',
+			'A reviewer confirms the deadlines before adding reminders.'
+		]
+	},
+	{
+		id: 'notes',
+		tab: 'Meeting notes',
+		title: 'Turn notes into tasks',
+		body: 'AI finds decisions in meeting notes and prepares a task list for each person.',
+		steps: [
+			'Your team saves meeting notes in Google Docs.',
+			'AI groups action items by owner and due date.',
+			'The organizer checks the assignments and shares the list.'
+		]
 	}
 ];
 ---
 
-<BaseLayout>
-	<section class="about" set:html={aboutEntry?.rendered?.html} />
-
-	<section class="expertise">
-		<h2 class="title title--h2">{expertise.heading}</h2>
-		<div class="row">
-			<Expertise expertiseCases={expertise.expertiseCases} />
+<WorkflowLayout
+	title="Sandro Guras — AI Developer & Process Automator"
+	description="Custom AI tools and process automation for busy teams."
+>
+	<main>
+		<section class="hero">
+			<div class="rails"></div><div class="orbit"></div>
+			<h1>
+				<span
+					>I build AI <svg aria-hidden="true" viewBox="0 0 12 16"
+						><path
+							fill="#ffae00"
+							d="M6 0h6v2h-2v2H8v2h3v2H9v2H7v2H5v2H3v2H1v-4h2V9H0V7h2V5h2V3h2Z"></path><path
+							fill="#ff5915"
+							d="M0 7h11v1H9v2H7v2H5v2H3v2H1v-4h2V9H0Z"></path></svg
+					> workflows</span
+				><br /><span>for busy teams.</span>
+			</h1>
+			<Delivery />
+			<a class="explore" href="#factory">
+				Explore workflows
+				<svg aria-hidden="true" width="10" height="14" viewBox="0 0 5 7"
+					fill="currentColor" shape-rendering="crispEdges">
+					<path d="M0 0H2V1H3V2H4V3H5V4H4V5H3V6H2V7H0V6H1V5H2V4H3V3H2V2H1V1H0Z" />
+				</svg>
+			</a>
+		</section>
+		<div class="tools" aria-label="Tools I work with">
+			{
+				[0, 1].map((n) => (
+					<div class="track" aria-hidden={n === 1}>
+						{platforms.map(([name, src]) => (
+							<div>
+								<img src={src} alt="" loading="lazy" fetchpriority="low" />
+								{name}
+							</div>
+						))}
+					</div>
+				))
+			}
 		</div>
-	</section>
-
-	<section class="swiper-testimonials">
-		<h2 class="title title--h2">Testimonials</h2>
-		<Carousel
-			swiperId="swiper-testimonials"
-			slides={testimonials}
-			breakpoints={{
-				580: { slidesPerView: 1, spaceBetween: 20 },
-				991: { slidesPerView: 2 }
-			}}
-		/>
-	</section>
-
-	<section class="swiper-clients">
-		<h2 class="title title--h2">Clients</h2>
-		<Carousel
-			swiperId="swiper-clients"
-			slides={clients}
-			breakpoints={{
-				320: { slidesPerView: 2, spaceBetween: 0 },
-				580: { slidesPerView: 3, spaceBetween: 30 },
-				991: { slidesPerView: 4, spaceBetween: 30 }
-			}}
-		/>
-	</section>
-</BaseLayout>
-
-<style lang="scss">
-	.about {
-		margin-bottom: 2.5rem;
-	}
-	.expertise {
-		margin-bottom: 1rem;
-	}
-	.swiper-testimonials {
-		margin-bottom: 1rem;
-	}
-</style>
+		<Factory />
+		<section id="services">
+			<h2>What I can automate</h2>
+			<div class="services grid">
+				<aside aria-label="Automation examples">
+					{
+						flows.map((f, i) => (
+							<a href={'#' + f.id} class:list={{ active: i === 0 }}>
+								{f.tab}
+							</a>
+						))
+					}
+				</aside>
+				<select aria-label="Choose an automation"
+					>{flows.map((f) => <option value={f.id}>{f.tab}</option>)}</select
+				>
+				<div class="workflows">
+					{
+						flows.map((f, i) => (
+							<article id={f.id} aria-labelledby={f.id + '-title'}>
+								<div class="copy">
+									<h3 id={f.id + '-title'}>{f.title}</h3>
+									<p>{f.body}</p>
+									<ol>
+										{f.steps.map((s) => (
+											<li>{s}</li>
+										))}
+									</ol>
+								</div>
+								<div class="art" aria-hidden="true">
+									{i < 4 ? (
+										<canvas width="96" height="73" data-role={i} />
+									) : serviceIcons[f.id] ? (
+										<img class="service-icon" src={serviceIcons[f.id]} alt="" loading="lazy" />
+									) : f.id === 'inbox' ? (
+										<div class="window">
+											<b>● ● ●</b>
+											<i />
+											<i />
+											<i />
+											<svg>
+												<use href="#bot" />
+											</svg>
+										</div>
+									) : f.id === 'docs' ? (
+										<div class="paper">
+											<i />
+											<i />
+											<i />
+											<span />
+										</div>
+									) : (
+										<div class="calendar">
+											{Array.from({ length: 12 }, (_, n) => (
+												<b>{[2, 5, 7].includes(n) ? '✓' : ''}</b>
+											))}
+										</div>
+									)}
+								</div>
+							</article>
+						))
+					}
+				</div>
+			</div>
+		</section>
+		<section
+			class="testimonials"
+			id="testimonials-title"
+			aria-label="Testimonials"
+			aria-roledescription="carousel"
+		>
+			<div class="swiper">
+				<div class="swiper-wrapper">
+					{
+						reviews.map(({ id, data }) => (
+							<figure class="swiper-slide">
+								<blockquote>“{excerpts[id]}”</blockquote>
+								<figcaption>
+									{data.name}
+									{id === 'mike-dulik' ? ', Grafik' : ''}
+								</figcaption>
+							</figure>
+						))
+					}
+				</div>
+			</div>
+			<div class="quote-controls">
+				<button class="quote-prev" aria-label="Previous testimonial"
+					><svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true"
+						><path fill="currentColor" d="M6 0h2v2H6v2H4v2h2v2h2v2H6V8H4V6H2V4h2V2h2Z"
+						></path></svg
+					></button
+				>
+				<div class="quote-pages"></div>
+				<button class="quote-next" aria-label="Next testimonial"
+					><svg width="20" height="20" viewBox="0 0 10 10" aria-hidden="true"
+						><path fill="currentColor" d="M6 0h2v2H6v2H4v2h2v2h2v2H6V8H4V6H2V4h2V2h2Z"
+						></path></svg
+					></button
+				>
+			</div>
+		</section>
+		<section class="about grid" id="about">
+			<h2>About</h2><div>
+				<Image
+					src={portrait}
+					alt="Sandro Guras"
+					width={580}
+					widths={[160, 220, 290, 320, 480, 580, 870, 1160, 1254]}
+					sizes="auto, (max-width: 48rem) 10rem, (max-width: 65.625rem) calc(33.33vw - 4rem), (min-width: 100rem) 18.125vw, min(18.125rem, 25vw - 6.25rem)"
+					loading="lazy"
+					format="webp"
+					quality={80}
+				/>
+			</div><div>
+				<h3>Hi, I’m Sandro.</h3><p>
+					I’m an AI developer and process automator based in Washington, DC. I’ve spent over a decade
+					leading teams and delivering software projects. Today, I build custom AI tools that connect
+					the apps your team already uses and take repetitive work off your plate.
+				</p>
+			</div>
+		</section>
+		<section class="end">
+			<h2>What would you automate?</h2><a href="#contact" aria-haspopup="dialog" aria-controls="contact-modal"
+				>Get in touch<svg class="pixel-arrow" aria-hidden="true"
+					><use href="#pixel-arrow"></use></svg
+				></a
+			>
+		</section>
+	</main>
+	<script src="../mockup/preview.ts"></script>
+</WorkflowLayout>

@@ -1,0 +1,167 @@
+<div id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-heading" hidden>
+	<div class="panel">
+		<div class="titlebar">
+			<h2 id="contact-heading">Get in touch</h2>
+			<button aria-label="Close contact form">
+				<svg viewBox="0 0 9 9" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+					<path
+						d="M0 0h2v1h1v1h1v1h1V2h1V1h1V0h2v2H8v1H7v1H6v1h1v1h1v1h1v2H7V8H6V7H5V6H4v1H3v1H2v1H0V7h1V6h1V5h1V4H2V3H1V2H0Z"
+					></path>
+				</svg>
+			</button>
+		</div>
+		<div id="form-host" aria-live="polite"></div>
+	</div>
+</div>
+
+<script>
+	const modal = document.querySelector<HTMLElement>('#contact-modal')!;
+	const close = modal.querySelector('button')!;
+	// Keep the external hCaptcha challenge interactive while the page is inert.
+	const background = document.querySelectorAll<HTMLElement>('body > :is(header, main, footer)');
+	const host = document.querySelector<HTMLElement>('#form-host')!;
+	let formReady: Promise<void> | undefined;
+	async function loadForm() {
+		host.textContent = 'Loading form…';
+		try {
+			const [{ mount }, { default: Form }] = await Promise.all([
+				import('svelte'),
+				import('$lib/components/Form.svelte')
+			]);
+			host.replaceChildren();
+			mount(Form, { target: host });
+		} catch {
+			formReady = undefined;
+			host.textContent = 'Could not load the form. Close and reopen to try again.';
+		}
+	}
+	let opener: HTMLAnchorElement | undefined;
+	function dismiss() {
+		modal.hidden = true;
+		if (location.hash === '#contact') history.replaceState(history.state, '', location.pathname + location.search);
+		background.forEach((el) => (el.inert = false));
+		opener?.focus({ preventScroll: true });
+	}
+	document
+		.querySelectorAll<HTMLAnchorElement>('a[aria-controls="contact-modal"]')
+		.forEach((link) => {
+			link.addEventListener('click', (event) => {
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				opener = link;
+				modal.hidden = false;
+				formReady ??= loadForm();
+				background.forEach((el) => (el.inert = true));
+				close.focus();
+			});
+		});
+	function openFromHash() {
+		if (location.hash === '#contact') document.querySelector<HTMLAnchorElement>('a[aria-controls="contact-modal"]')?.click();
+	}
+	window.addEventListener('hashchange', openFromHash);
+	openFromHash();
+	close.addEventListener('click', dismiss);
+	modal.addEventListener('click', (event) => {
+		if (event.target === modal) dismiss();
+	});
+	document.addEventListener('keydown', (event) => {
+		if (!modal.hidden && event.key === 'Escape') dismiss();
+	});
+</script>
+
+<style>
+	:global(html:has(#contact-modal:not([hidden]))) {
+		overflow: hidden;
+	}
+	#contact-modal:not([hidden]) {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: grid;
+		place-items: center;
+		background: rgb(16 16 19 / 60%);
+		padding: 0.75rem;
+	}
+	#form-host:not(:has(*)) { padding: var(--space); }
+	.panel {
+		background: var(--bg);
+		border: var(--line);
+		width: min(100%, 36rem);
+		min-width: 0;
+		max-height: calc(100dvh - 1.5rem);
+		overflow: auto;
+		overscroll-behavior: contain;
+		--space: clamp(1rem, 4vw, 2rem);
+	}
+	.titlebar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: var(--line);
+		padding: 0.75rem var(--space);
+	}
+	h2 {
+		font-size: 2rem;
+		line-height: 1.25;
+	}
+	.titlebar button {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-right: -0.75rem;
+	}
+	.titlebar button:hover {
+		background: var(--soft);
+	}
+	svg {
+		width: 1.125rem;
+	}
+	.panel :global(.row),
+	.panel :global(.thank-you-message) {
+		display: grid;
+		padding: var(--space);
+		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.panel :global(.form-group),
+	.panel :global(#h-captcha) {
+		margin: 0;
+	}
+	.panel :global(.form-control) {
+		display: block;
+		width: 100%;
+		resize: vertical;
+		font: inherit;
+		padding: 0.75rem 1rem;
+		border: var(--line);
+		background: var(--soft);
+		color: var(--ink);
+	}
+	.panel :global(.form-control:focus) {
+		outline: 0.125rem solid var(--accent);
+	}
+	.panel :global(.btn) {
+		width: 100%;
+		background: var(--ink);
+		color: var(--bg);
+		font: inherit;
+		padding: 0.875rem;
+	}
+	.panel :global(.btn::before) {
+		display: none;
+	}
+	.panel :global(.btn:hover) {
+		background: #ffb120;
+		color: #101011;
+	}
+	.panel :global(.message-length) {
+		color: var(--ink);
+		font: 0.8125rem monospace;
+		text-align: right;
+		margin-top: 0.25rem;
+	}
+	.panel :global(#h-captcha) {
+		min-height: 78px;
+	}
+</style>

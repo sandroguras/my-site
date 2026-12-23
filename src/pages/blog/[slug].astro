@@ -1,134 +1,30 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { publishedPosts } from '$lib/publishedPosts';
+import WorkflowLayout from '../../layouts/WorkflowLayout.astro';
+import { formatDate } from '$lib/utils/dateUtils';
 
 export async function getStaticPaths() {
-	const allPosts = await getCollection('blog');
-	return allPosts.map((post) => ({ params: { slug: post.id } }));
+	return (await publishedPosts()).map(post => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { slug } = Astro.params;
-const post = await getEntry('blog', slug!);
-
-if (!post) {
-	throw new Error('Invalid slug');
-}
-
-const urlToShare = Astro.url.href;
-const encodedURL = encodeURIComponent(urlToShare);
-const linkedInShareLink = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`;
-const twitterShareLink = `https://twitter.com/intent/tweet?url=${encodedURL}`;
-const facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodedURL}`;
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
-
-<BaseLayout>
-	<section class="blogpost">
-		<header class="header-post">
-			<h1 class="title title--h1" set:html={post.data.title} />
-			<div class="caption-post" set:html={post.data.subtitle} />
-			<div class="header-post__image-wrap">
-				<img
-					class="cover"
-					src={post.data.cover.src}
-					alt={post.data.cover.alt}
-					width={post.data.cover.width}
-					height={post.data.cover.height}
-				/>
-			</div>
-		</header>
-		<div class="caption-post" set:html={post.rendered?.html} />
-		<footer class="footer-post">
-			<a
-				class="footer-post__share"
-				href={facebookShareLink}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label="Share Facebook"
-			>
-				<i class="font-icon icon-facebook"></i><span>Facebook</span>
-			</a>
-			<a
-				class="footer-post__share"
-				href={twitterShareLink}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label="Share Twitter"
-			>
-				<i class="font-icon icon-twitter"></i><span>Twitter</span>
-			</a>
-			<a
-				class="footer-post__share"
-				href={linkedInShareLink}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label="Share Linkedin"
-			>
-				<i class="font-icon icon-linkedin2"></i><span>Linkedin</span>
-			</a>
-		</footer>
-	</section>
-</BaseLayout>
-
-<script>
-	const COPY_ICON =
-		'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-	const CHECK_ICON =
-		'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>';
-
-	function initCopyButtons(): void {
-		document.querySelectorAll<HTMLPreElement>('.blogpost pre').forEach((pre) => {
-			if (pre.dataset.copyButtonBound) return;
-			pre.dataset.copyButtonBound = 'true';
-
-			const button = document.createElement('button');
-			button.className = 'copy-button';
-			button.type = 'button';
-			button.setAttribute('aria-label', 'Copy code');
-			button.innerHTML = COPY_ICON;
-
-			button.addEventListener('click', () => {
-				const code = pre.querySelector('code')?.textContent ?? '';
-				navigator.clipboard.writeText(code).then(() => {
-					button.innerHTML = CHECK_ICON;
-					setTimeout(() => {
-						button.innerHTML = COPY_ICON;
-					}, 3000);
-				});
-			});
-
-			pre.appendChild(button);
-		});
-	}
-
-	document.addEventListener('astro:page-load', initCopyButtons);
-</script>
-
-<style lang="scss">
-	@use 'styles/app/single-post';
-</style>
-
-<style lang="scss" is:global>
-	// The copy button is created client-side via vanilla JS (see the
-	// <script> above), so it never gets Astro's scoped data-astro-cid
-	// attribute — this stylesheet has to be global to reach it.
-	@use 'styles/app/copy-button';
-
-	// Same reasoning: this targets Markdown-rendered code blocks injected
-	// via set:html, which never carry the scoped style attribute either.
-	.caption-post pre {
-		position: relative;
-		padding: rem(16px);
-		border-radius: var(--radius-8);
-		overflow-x: auto;
-
-		// Reserve room for the copy button (top:0; right:0) on the first
-		// line only, instead of padding the whole block — otherwise every
-		// code block gets a dead gap up top regardless of how short it is.
-		code > .line:first-child {
-			display: inline-block;
-			box-sizing: border-box;
-			width: 100%;
-			padding-right: rem(48px);
-		}
-	}
+<WorkflowLayout title={post.data.listName + ' — Sandro Guras'} description={post.data.excerpt}>
+	<main>
+		<a href="/blog">← Blog</a>
+		<h1>{post.data.listName}</h1>
+		<time datetime={post.data.date}>{formatDate(post.data.date)}</time>
+		<article><Content /></article>
+	</main>
+</WorkflowLayout>
+<style>
+	main { max-width: 48rem; margin: 5rem auto; padding-inline: var(--pad); }
+	h1 { font-size: clamp(2rem, 5vw, 4rem); text-align: left; margin: 2rem 0 1rem; }
+	article { margin-top: 3rem; font-size: 1.125rem; }
+	article :global(h2) { text-align: left; font-size: 2rem; line-height: 1.2; }
+	article :global(img) { max-width: 100%; height: auto; }
+	article :global(pre) { overflow-x: auto; padding: 1rem; }
 </style>

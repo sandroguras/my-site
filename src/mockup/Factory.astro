@@ -1,0 +1,250 @@
+---
+const stages = [
+	['Queue', 'Pick the next issue'],
+	['Plan', 'Write the plan'],
+	['Code', 'Implement the change'],
+	['Test', 'Review and test'],
+	['Ship', 'Deploy and verify']
+];
+const runs = [
+	[
+		'Add CSV export to the orders page.',
+		'The planning agent reads the code and writes PLAN.md with tasks and acceptance tests.',
+		'A coding agent adds the export button and a CSV writer, then writes tests for both.',
+		'A test fails. A customer name with a comma splits into two columns.',
+		'The coding agent fixes field quoting and adds a regression test.',
+		'All tests pass. A second agent checks the diff against PLAN.md.',
+		'The release agent deploys the change and verifies a sample download.'
+	],
+	[
+		'Remember the last filter on the orders page.',
+		'The planning agent writes PLAN.md with rules for saving, restoring and clearing filters.',
+		'A coding agent saves the filter in the page URL and restores it on reload.',
+		'A test fails. Clearing the filter leaves the old value in the URL.',
+		'The coding agent removes the stale parameter and adds a test for clearing filters.',
+		'All tests pass. A second agent verifies that shared links restore the right filter.',
+		'The release agent deploys the change and checks that filters survive a reload.'
+	]
+];
+---
+
+<coding-factory
+	class="network"
+	role="region"
+	id="factory"
+	aria-labelledby="factory-title"
+>
+	<h2 id="factory-title">The AI coding factory</h2>
+	<p class="intro">
+		You set the goal. AI agents write a plan, build the feature, test it and fix failures. Once it
+		ships, they pick up the next task.
+	</p>
+	<div class="flow">
+		<canvas
+			width="480"
+			height="123"
+			aria-label="One document becomes three tickets. Failed tests return to Code. Three completed tickets launch a rocket."
+		></canvas>
+		<div class="stations" role="group" aria-label="Explore the development stages">
+			{
+				stages.map(([name, label], i) => (
+					<button
+						class="stage"
+						aria-label={`${name} — ${label}`}
+						aria-pressed={i === 0}
+						aria-controls="run"
+						data-index={i}
+					>
+						{name}
+					</button>
+				))
+			}
+		</div>
+	</div>
+	<div id="run" data-runs={JSON.stringify(runs)}>
+		<div class="controls">
+			<span>Example <span id="issue">#01</span></span>
+			<button type="button" id="playback" aria-label="Pause" title="Pause">
+				<svg
+					aria-hidden="true"
+					width="24"
+					height="24"
+					viewBox="0 0 12 12"
+					fill="currentColor"
+					shape-rendering="crispEdges"
+				>
+					<path class="pause" d="M2 2h3v8H2zM7 2h3v8H7z"></path>
+					<path class="play" d="M3 1h2v1h1v1h2v1h1v1h2v2H9v1H8v1H6v1H5v1H3z"></path>
+				</svg>
+			</button>
+			<button type="button" id="advance" aria-label="Next step" title="Next step">
+				<svg
+					aria-hidden="true"
+					width="24"
+					height="24"
+					viewBox="0 0 12 12"
+					fill="currentColor"
+					shape-rendering="crispEdges"
+				>
+					<path d="M1 2h2v1h1v1h2v1h2v2H6v1H4v1H3v1H1zM9 2h2v8H9z"></path>
+				</svg>
+			</button>
+		</div>
+		<div class="event">
+			<strong id="event-title">Queued</strong><p id="event-copy">{runs[0][0]}</p>
+		</div>
+	</div>
+</coding-factory>
+<style>
+	coding-factory,
+	canvas {
+		display: block;
+	}
+	canvas {
+		width: 100%;
+		image-rendering: pixelated;
+	}
+	.intro {
+		font-size: clamp(1rem, 1.45vw, 1.25rem);
+		text-align: center;
+		max-width: 59ch;
+		text-wrap: balance;
+		margin: 1.375rem auto 0;
+		color: inherit;
+	}
+	.flow {
+		max-width: 72.5rem;
+		margin: 2.625rem auto 2.25rem;
+		width: 90%;
+	}
+	.stations {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		position: relative;
+	}
+	.stage {
+		padding: 0.75rem 0;
+		font-weight: 500;
+		border-bottom: 0.1875rem solid transparent;
+	}
+	.stage:hover,
+	.stage[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--bg);
+		color: var(--ink);
+	}
+	.stations .stage,
+	#run {
+		font-family: 'JetBrains Mono Variable', monospace;
+		letter-spacing: normal;
+	}
+	#run {
+		font-size: 0.875rem;
+		font-weight: 400;
+		line-height: 1.6;
+		max-width: 43.75rem;
+		width: 90%;
+		margin: auto;
+		background: var(--bg);
+		color: var(--ink);
+		border: var(--line);
+	}
+	.controls,
+	.event {
+		display: flex;
+		align-items: center;
+
+		padding: 0 1.375rem;
+	}
+	.controls {
+		border-bottom: var(--line);
+		font-size: 0.875rem;
+	}
+	.controls > span {
+		margin-right: auto;
+	}
+	.controls button {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+	}
+	.controls button svg {
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+	.controls button:hover,
+	.controls button:focus-visible {
+		color: var(--accent);
+	}
+	.controls button:focus-visible {
+		outline: 0.125rem solid currentColor;
+		outline-offset: -0.1875rem;
+	}
+	#playback:not([data-paused]) .play,
+	#playback[data-paused] .pause {
+		display: none;
+	}
+
+	.event {
+		align-items: baseline;
+		gap: 1rem;
+		padding-block: 1.375rem;
+		min-height: 7.125rem;
+	}
+	.event p {
+		margin: 0;
+		max-width: none;
+		color: inherit;
+	}
+	strong {
+		font-weight: 500;
+		min-width: 16ch;
+	}
+	strong:before {
+		content: '';
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		background: #ffb000;
+		margin-right: 0.5625rem;
+	}
+	[data-step='3'] strong:before {
+		background: #ff5229;
+	}
+	:is([data-step='5'], [data-step='6']) strong:before {
+		background: #44ae89;
+	}
+	@media (max-width: 48rem) {
+		.flow,
+		#run {
+			width: 100%;
+		}
+		.flow {
+			margin: 2.625rem auto 2.25rem;
+		}
+		.stage {
+			font-size: 0.75rem;
+			min-width: 86%;
+			padding: 0.75rem 0;
+			gap: 0.375rem;
+		}
+
+		.controls,
+		.event {
+			padding-inline: 0.75rem;
+
+			font-size: 0.8125rem;
+		}
+		.event {
+			display: block;
+			padding-block: 1rem;
+			min-height: 9.625rem;
+		}
+		.event p {
+			margin-top: 0.5rem;
+			font-size: 0.875rem;
+		}
+	}
+</style>

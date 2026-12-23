@@ -3,7 +3,6 @@
 	import { slide } from 'svelte/transition';
 	import { sineOut } from 'svelte/easing';
 	import DOMPurify from 'dompurify';
-	import Button from '$lib/components/Button.svelte';
 
 	const hCaptchaSiteKey = '0ac851b0-d0fb-4ecb-afa8-f83139f68766';
 	let messageLength = $state(0);
@@ -51,94 +50,77 @@
 	let formData = $state({
 		name: '',
 		email: '',
-		message: '',
-		token: ''
+		message: ''
 	});
 
 	let formSubmitted: boolean = $state(false);
 
-	// reCaptcha script for contact form
+	let error = $state('');
+	let captcha: HTMLDivElement;
+	let widget: ReturnType<typeof window.hcaptcha.render> | undefined;
+
 	onMount(() => {
-		if (typeof window !== 'undefined') {
-			let script = document.createElement('script');
-			script.src = 'https://js.hcaptcha.com/1/api.js?render=explicit';
-			script.async = true;
-			script.defer = true;
-			document.head.appendChild(script);
-			script.onload = () => {
-				// Initialize hCaptcha with your site key
-				window.hcaptcha.render('h-captcha', { sitekey: hCaptchaSiteKey });
-			};
+		function renderCaptcha() {
+			if (!captcha?.isConnected) return;
+			widget = window.hcaptcha.render(captcha, {
+				sitekey: hCaptchaSiteKey,
+				size: captcha.clientWidth < 304 ? 'compact' : 'normal'
+			});
 		}
+		if (window.hcaptcha) {
+			renderCaptcha();
+			return;
+		}
+		const script = document.createElement('script');
+		script.src = 'https://js.hcaptcha.com/1/api.js?render=explicit';
+		script.onload = renderCaptcha;
+		script.onerror = () => {
+			error = 'Verification could not load. Please refresh the page and try again.';
+		};
+		document.head.appendChild(script);
 	});
 
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
-		isSubmitting = true; // Start submission
-
-		formData.name = formData.name.trim();
-		formData.message = formData.message.trim();
-
-		// Check if the name or message is empty after trimming and handle it appropriately
-		if (!formData.name) {
-			console.error('The name cannot be empty.');
-			return; // Prevent form submission if the name is empty
+		if (isSubmitting) return;
+		error = '';
+		const name = formData.name.trim();
+		const message = formData.message.trim();
+		if (!name || !message) {
+			error = 'Please enter your name and a message.';
+			return;
 		}
-
-		// Check if the message is empty after trimming and handle it appropriately
-		if (!formData.message) {
-			console.error('The message cannot be empty.');
-			return; // Prevent form submission if the message is empty
+		if (widget === undefined) {
+			error = 'Verification is unavailable. Please refresh the page and try again.';
+			return;
 		}
-
-		if (typeof window !== 'undefined' && window.hcaptcha) {
-			// Get the hCaptcha response (token)
-			const token = window.hcaptcha.getResponse();
-
-			if (!token) {
-				console.error('Please complete the hCaptcha challenge');
-				return; // Early return if there's no token, indicating captcha was not solved
-			}
-
-			formData.token = token;
-
-			// Create a new FormData object
-			const formDataToSend = new FormData();
-			formDataToSend.append('name', formData.name);
-			formDataToSend.append('email', formData.email);
-			formDataToSend.append('message', formData.message);
-			formDataToSend.append('token', formData.token);
-
-			// Endpoint here for form submission
-			const response = await fetch('/api/contact', {
-				method: 'POST',
-				body: formDataToSend
-			});
-
-			if (response.ok) {
-				console.log('Form submitted successfully');
-				console.log('Thank you for your message!');
-				formSubmitted = true;
-				// Reset form data or handle success as needed
-				formData = { name: '', email: '', message: '', token: '' };
-				// Reset hCaptcha for next submission
-				window.hcaptcha.reset();
-			} else {
-				console.error('Form submission failed');
-				// Handle failure as needed, possibly showing an error message to the user
-			}
-		} else {
-			console.error('hCaptcha not loaded');
-			// Handle the case where hCaptcha didn't load or initialize properly
+		const token = window.hcaptcha.getResponse(widget);
+		if (!token) {
+			error = 'Please complete the verification before sending.';
+			return;
 		}
-
-		isSubmitting = false; // End submission
+		const body = new FormData();
+		body.set('name', name);
+		body.set('email', formData.email.trim());
+		body.set('message', message);
+		body.set('token', token);
+		isSubmitting = true;
+		try {
+			const response = await fetch('/api/contact', { method: 'POST', body });
+			if (!response.ok) throw new Error('Contact request failed');
+			formSubmitted = true;
+		} catch {
+			error = 'Your message could not be sent. Please verify again and retry.';
+			window.hcaptcha.reset(widget);
+		} finally {
+			isSubmitting = false;
+		}
 	}
 </script>
 
 {#if !formSubmitted}
 	<div transition:slide={{ duration: 250, delay: 50, easing: sineOut }}>
-		<form id="contact-form" class="contact-form" onsubmit={handleSubmit}>
+		<form method="post" id="contact-form" class="contact-form" onsubmit={handleSubmit}>
 			<div class="row">
 				<div class="form-group col-12 col-md-6">
 					<input
@@ -146,6 +128,7 @@
 						class="input form-control"
 						id="nameContact"
 						name="nameContact"
+						aria-label="Full name"
 						placeholder="Full name"
 						required
 						autocomplete="on"
@@ -160,6 +143,7 @@
 						class="input form-control"
 						id="emailContact"
 						name="emailContact"
+						aria-label="Email address"
 						placeholder="Email address"
 						required
 						autocomplete="on"
@@ -172,6 +156,7 @@
 						class="textarea form-control"
 						id="messageContact"
 						name="messageContact"
+						aria-label="Your Message"
 						placeholder="Your Message"
 						rows="4"
 						required
@@ -183,35 +168,18 @@
 					<div class="message-length">{messageLength}/{maxMessageLength}</div>
 				</div>
 				<div class="col-12 col-md">
-					<div id="h-captcha" data-sitekey={hCaptchaSiteKey}></div>
+					<div bind:this={captcha} id="h-captcha" data-sitekey={hCaptchaSiteKey}></div>
 				</div>
 				<div class="col-12 col-md-4">
-					{#if isSubmitting}
-						<Button btnDisbl={true} text="Sending..." />
-					{:else}
-						<Button icon="icon-send" text="Send Message" />
-					{/if}
+					{#if error}<p role="alert">{error}</p>{/if}
+					<button class="btn" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending…' : 'Send Message'}</button>
 				</div>
 			</div>
 		</form>
 	</div>
-	<style lang="scss">
-		@use 'styles/app/form';
-	</style>
 {:else}
-	<div transition:slide={{ duration: 250, delay: 200, easing: sineOut }}>
-		<div class="thank-you-message">
-			<div class="review-item box box-inner">
-				<figure class="box box-avatar">
-					<p class="portrait">&#128236</p>
-				</figure>
-				<h4 class="title title--h3">Thank you!</h4>
-				<p class="review-item__caption">Your message was sent. I will contact you shortly.</p>
-			</div>
-		</div>
+	<div class="thank-you-message" role="status">
+		<h3>Thank you!</h3>
+		<p>Your message was sent. I’ll be in touch soon.</p>
 	</div>
-
-	<style lang="scss">
-		@use 'styles/app/testimonials';
-	</style>
 {/if}

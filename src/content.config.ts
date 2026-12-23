@@ -18,19 +18,6 @@ const blog = defineCollection({
 		})
 });
 
-const portfolio = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/portfolio' }),
-	schema: () =>
-		z.object({
-			listName: z.string(),
-			websiteUrl: z.string(),
-			cover: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number() }),
-			thumb: z.object({ src: z.string(), alt: z.string(), width: z.number(), height: z.number() }),
-			infoBlocks: z.array(z.object({ icon: z.string(), title: z.string(), content: z.string() })),
-			images: z.array(z.object({ src: z.string(), alt: z.string(), thumb: z.string() }))
-		})
-});
-
 const testimonials = defineCollection({
 	loader: glob({ pattern: '**/*.md', base: './src/content/testimonials' }),
 	schema: ({ image }) =>
@@ -44,22 +31,4 @@ const testimonials = defineCollection({
 		})
 });
 
-const timeline = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/timeline' }),
-	schema: () =>
-		z.object({
-			section: z.enum(['experience', 'education']),
-			institution: z.string(),
-			institutionUrl: z.string().optional(),
-			position: z.string(),
-			period: z.string(),
-			order: z.number()
-		})
-});
-
-const site = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/site' }),
-	schema: () => z.object({})
-});
-
-export const collections = { blog, portfolio, testimonials, timeline, site };
+export const collections = { blog, testimonials };
