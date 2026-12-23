@@ -12,6 +12,11 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const isHome = Astro.url.pathname === '/';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(isHome ? '/og/home.png' : '/og/blog.png', Astro.site).href;
+const imageAlt = isHome
+	? 'Sandro Guras — I build AI workflows for busy teams. Explore workflows.'
+	: 'Sandro Guras — Notes on AI & automation. Read the blog.';
 const onVercel = process.env.VERCEL === '1';
 const home = isHome ? '' : '/';
 ---
@@ -23,9 +28,19 @@ const home = isHome ? '' : '/';
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin="anonymous" />
 		<link rel="manifest" href="/site.webmanifest" />
-		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+		<link rel="canonical" href={canonical} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical.href} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Sandro Guras" />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={imageAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={image} />
+		<meta name="twitter:image:alt" content={imageAlt} />
 		<meta name="description" content={description} />
 		{isHome && (
 			<>

@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 
 export default defineConfig({
-	site: 'https://davidguras.dev',
+	site: 'https://sandroguras.dev',
 	adapter: vercel(),
 	build: { inlineStylesheets: 'always' },
 	integrations: [
