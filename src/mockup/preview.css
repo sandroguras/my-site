@@ -22,7 +22,8 @@
 	--soft: #f5f4ef;
 	--ink: #19191b;
 	--accent: #ff5915;
-	scroll-padding-top: 3rem;
+	--header-height: 3rem;
+	scroll-padding-top: var(--header-height);
 }
 body {
 	margin: 0;
@@ -90,7 +91,7 @@ footer,
 header {
 	position: sticky;
 	top: 0;
-	height: 3rem;
+	height: var(--header-height);
 	background: var(--bg);
 	border-bottom: var(--line);
 	z-index: 10;
@@ -129,13 +130,20 @@ header a,
 #menu {
 	display: none;
 }
+.opening {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: 1fr auto;
+	min-height: calc(100svh - var(--header-height));
+}
 .hero {
 	position: relative;
 	display: grid;
 	place-items: center;
 	max-width: 108rem;
-	height: max(40rem, 100dvh - 12.5rem);
-	margin: auto;
+	width: 100%;
+	min-height: 27rem;
+	margin-inline: auto;
 	overflow: hidden;
 	isolation: isolate;
 }
@@ -183,7 +191,7 @@ header a,
 	color: color-mix(in srgb, var(--ink) 78%, var(--bg));
 }
 h1 {
-	font-size: clamp(2rem, 7.62vw - 0.86rem, 6rem);
+	font-size: clamp(2rem, min(7.62vw - 0.86rem, 11svh), 6rem);
 	line-height: 1;
 	letter-spacing: -0.035em;
 }
@@ -209,24 +217,37 @@ h1 svg {
 }
 .explore {
 	position: absolute;
-	bottom: 4.5rem;
+	bottom: clamp(2rem, 15svh - 3rem, 4.5rem);
 	border: var(--line);
 	border-radius: 0.5rem;
 	padding: 0.625rem 0.875rem;
 	gap: 1.25rem;
 	font-size: 0.9375rem;
 }
+.integrations {
+	border-block: var(--line);
+}
+.integrations > p {
+	margin: 0;
+	max-width: none;
+	padding: 0.875rem 0.5rem;
+	text-align: center;
+	color: inherit;
+	font-size: 1rem;
+	border-bottom: var(--line);
+}
 .tools {
 	overflow: hidden;
-	border-block: var(--line);
 }
 .track {
 	flex: none;
-	animation: slide 68s linear infinite;
+	animation: slide 125s linear infinite;
 }
 .track div {
-	width: max(17rem, 16.67vw);
-	aspect-ratio: 1;
+	min-width: max(17rem, 16.67vw);
+	height: clamp(4rem, 20svh - 3.25rem, 10rem);
+	padding-inline: 1.5rem;
+	white-space: nowrap;
 	border-right: var(--line);
 	justify-content: center;
 	gap: 0.375rem;
@@ -347,7 +368,7 @@ footer > svg {
 	nav {
 		display: none;
 		position: absolute;
-		top: 3rem;
+		top: var(--header-height);
 		width: 100%;
 		background: var(--bg);
 		border-bottom: var(--line);
@@ -361,16 +382,24 @@ footer > svg {
 		line-height: 1.16;
 	}
 	.hero {
-		height: clamp(31.875rem, 76svh, 40rem);
+		min-height: 25rem;
 	}
 	.rails {
 		inset-inline: 5%;
 	}
-	.explore {
-		bottom: 4.25rem;
+	@media (max-height: 42rem) {
+		.opening .hero .explore {
+			bottom: 5rem;
+		}
+	}
+	.integrations > p {
+		font-size: 0.875rem;
+		padding-block: 0.625rem;
 	}
 	.track div {
-		width: 10rem;
+		min-width: 10rem;
+		height: 4rem;
+		padding-inline: 1rem;
 		font-size: 1.125rem;
 	}
 	h2,
