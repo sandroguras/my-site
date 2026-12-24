@@ -123,6 +123,8 @@
 		body.set('name', name);
 		body.set('email', formData.email.trim());
 		body.set('message', message);
+		const service = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-service]')?.dataset.service;
+		if (service) body.set('service', service);
 		body.set('token', token);
 		isSubmitting = true;
 		try {

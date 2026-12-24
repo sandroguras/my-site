@@ -3,19 +3,22 @@ import './coding-line';
 import { drawFactory, loopFrames } from './robots';
 const sections = [...document.querySelectorAll<HTMLElement>('.workflows article')];
 const tabs = document.querySelectorAll<HTMLAnchorElement>('.services aside a');
-const chooser = document.querySelector<HTMLSelectElement>('.services select')!;
+const groups = document.querySelectorAll<HTMLButtonElement>('.categories button');
+const rail = document.querySelector<HTMLElement>('.services aside')!;
+const cards = document.querySelector<HTMLElement>('.workflows')!;
+let selected = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let animation = 0;
 let inView = false;
 const visibility = new IntersectionObserver(
 	([entry]) => {
 		inView = entry.intersectionRatio >= 0.35;
-		if (inView) illustrate(sections[chooser.selectedIndex]);
+		if (inView) illustrate(sections[selected]);
 		else cancelAnimationFrame(animation);
 	},
 	{ threshold: 0.35 }
 );
-visibility.observe(document.querySelector('.workflows')!);
+visibility.observe(cards);
 
 function illustrate(section: HTMLElement) {
 	cancelAnimationFrame(animation);
@@ -47,14 +50,30 @@ function illustrate(section: HTMLElement) {
 }
 function selectFlow(id: string) {
 	const current = sections.find((section) => section.id === id) ?? sections[0];
-	chooser.value = current.id;
+	selected = sections.indexOf(current);
+	const tab = tabs[selected];
+	const group = tab.dataset.group;
+	groups.forEach((button) =>
+		button.setAttribute('aria-pressed', String(button.dataset.group === group))
+	);
 	sections.forEach((section, i) => {
 		const active = section === current;
 		section.hidden = !active;
+		tabs[i].hidden = tabs[i].dataset.group !== group;
 		tabs[i].classList.toggle('active', active);
 		if (active) tabs[i].setAttribute('aria-current', 'true');
 		else tabs[i].removeAttribute('aria-current');
 	});
+	if (rail.scrollWidth > rail.clientWidth) {
+		rail.scrollTo({
+			left:
+				rail.scrollLeft +
+				tab.getBoundingClientRect().left -
+				rail.getBoundingClientRect().left +
+				(tab.offsetWidth - rail.clientWidth) / 2,
+			behavior: reducedMotion.matches ? 'instant' : 'smooth'
+		});
+	}
 	illustrate(current);
 }
 function choose(id: string) {
@@ -68,14 +87,51 @@ tabs.forEach((tab) =>
 		choose(tab.hash.slice(1));
 	})
 );
-chooser.addEventListener('change', () => choose(chooser.value));
+groups.forEach((button) =>
+	button.addEventListener('click', () => {
+		if (button.getAttribute('aria-pressed') !== 'true') choose(button.dataset.first!);
+	})
+);
+
+let start: Touch | undefined;
+cards.addEventListener(
+	'touchstart',
+	(event) => {
+		start = event.touches.length === 1 ? event.touches[0] : undefined;
+	},
+	{ passive: true }
+);
+cards.addEventListener('touchend', (event) => {
+	if (!start || !matchMedia('(max-width: 48rem)').matches) return;
+	const end = event.changedTouches[0];
+	const dx = end.clientX - start.clientX;
+	const dy = end.clientY - start.clientY;
+	start = undefined;
+	if (Math.abs(dx) < Math.max(48, Math.abs(dy) * 2)) return;
+	const next = sections[selected + (dx < 0 ? 1 : -1)];
+	if (next) choose(next.id);
+});
 selectFlow(location.hash.slice(1));
 window.addEventListener('hashchange', () => selectFlow(location.hash.slice(1)));
-reducedMotion.addEventListener('change', () => selectFlow(chooser.value));
+reducedMotion.addEventListener('change', () => illustrate(sections[selected]));
 
-const carousel = new IntersectionObserver(([entry]) => {
-	if (!entry.isIntersecting) return;
-	carousel.disconnect();
-	void import('./testimonials');
-}, { rootMargin: '100% 0px' });
+const carousel = new IntersectionObserver(
+	([entry]) => {
+		if (!entry.isIntersecting) return;
+		carousel.disconnect();
+		void import('./testimonials');
+	},
+	{ rootMargin: '100% 0px' }
+);
 carousel.observe(document.querySelector('.testimonials')!);
+
+const endAction = document.querySelector('.end-action');
+if (endAction && !reducedMotion.matches) {
+	endAction.classList.add('waiting');
+	const observer = new IntersectionObserver(([entry]) => {
+		if (!entry.isIntersecting) return;
+		endAction.classList.remove('waiting');
+		observer.disconnect();
+	}, { threshold: 0.5 });
+	observer.observe(endAction);
+}

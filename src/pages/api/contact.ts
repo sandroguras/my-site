@@ -20,6 +20,7 @@ export const POST: APIRoute = async ({ request }) => {
 	const email = field('email');
 	const message = field('message');
 	const token = field('token');
+	const service = field('service');
 
 	// Keep the sender fields on separate lines in the Telegram notification.
 	if (
@@ -28,6 +29,7 @@ export const POST: APIRoute = async ({ request }) => {
 		/[\r\n\0]/.test(name) ||
 		email.length > 254 ||
 		!/^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) ||
+		(service && !/^[a-zA-Z &-]{1,64}$/.test(service)) ||
 		!message ||
 		message.length > maxMessageLength ||
 		!token ||
@@ -76,7 +78,7 @@ export const POST: APIRoute = async ({ request }) => {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				chat_id: chatId,
-				text: `New message from sandroguras.dev\n\nName: ${name}\nEmail: ${email}\n\n${message}`,
+				text: `New message from sandroguras.dev\n\nName: ${name}\nEmail: ${email}${service ? `\nService: ${service}` : ''}\n\n${message}`,
 				link_preview_options: { is_disabled: true }
 			}),
 			redirect: 'error',
