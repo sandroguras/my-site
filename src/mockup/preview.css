@@ -328,12 +328,27 @@ p {
 }
 footer {
 	position: relative;
-	padding: 4rem var(--pad) 6.875rem;
+	padding: 5.5rem var(--pad) 13rem;
 	gap: 2rem;
-	border-bottom: 1rem solid #ff762b;
 }
-footer .brand {
+.footer-identity {
 	margin-right: auto;
+}
+.footer-location {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	margin-top: 0.5rem;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.8;
+}
+.footer-location svg {
+	width: 2.25rem;
+	height: 1rem;
+}
+.footer-location time:not(:empty)::before {
+	content: ' · ';
 }
 .back-to-top {
 	display: grid;
@@ -341,12 +356,23 @@ footer .brand {
 	width: 2.75rem;
 	height: 2.75rem;
 }
-footer > svg {
-	width: 3rem;
-	height: 3rem;
-	position: absolute;
-	bottom: 0;
-	right: 8%;
+.linkedin {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+}
+.linkedin svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+.linkedin:hover {
+	color: var(--accent);
+}
+.linkedin:focus-visible {
+	outline: 0.125rem solid var(--accent);
+	outline-offset: 0.125rem;
 }
 @media (max-width: 65.625rem) {
 	:root {
@@ -396,7 +422,8 @@ footer > svg {
 		min-height: 25rem;
 	}
 	.rails {
-		inset-inline: 5%;
+		/* Match the outer block on the mobile 11-column grid in delivery.ts. */
+		inset-inline: calc(100% / 11);
 	}
 	@media (max-height: 42rem) {
 		.opening .hero .explore {
@@ -441,17 +468,41 @@ footer > svg {
 		font-size: 1rem;
 		text-wrap: balance;
 	}
-	.end,
-	footer {
+	.end {
 		flex-wrap: wrap;
 		padding-block: 2.75rem;
 	}
 	footer {
-		gap: 1rem;
-		padding-bottom: 4.375rem;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		padding-block: 3.75rem 9rem;
 	}
-	footer .brand {
+	footer .back-to-top {
+		position: absolute;
+		top: 3.75rem;
+		right: calc(var(--pad) + 0.125rem);
+	}
+	footer .linkedin {
+		margin-inline: -0.625rem;
+	}
+	footer > a:not(.back-to-top) {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+	.footer-identity {
 		width: 100%;
+		padding-right: 3.5rem;
+	}
+	.footer-identity .brand {
+		padding-inline: 0;
+		gap: 0.3125rem;
+	}
+	.footer-location {
+		gap: 0.3125rem;
+	}
+	.footer-location svg {
+		width: 1.625rem;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
@@ -495,9 +546,6 @@ footer > svg {
 }
 [data-palette='sky'] h1 path:last-child {
 	fill: #245898;
-}
-[data-palette='sky'] footer {
-	border-color: #65dcad;
 }
 [data-palette='ink'] :is(header, .hero, nav, .network, .end) {
 	background: #161520;

@@ -1,0 +1,148 @@
+---
+import Kitten from './Kitten.astro';
+---
+
+<div class="sunset" aria-hidden="true">
+	<svg class="mark">
+		<use href="#sg"> </use>
+	</svg>
+	<div class="band dawn"></div>
+	<div class="band heat"></div>
+	<div class="band fire"></div>
+	<div class="band dusk"></div>
+	<svg class="runner">
+		<use href="#bot"> </use>
+	</svg>
+	<svg class="cat" preserveAspectRatio="none">
+		<Kitten />
+	</svg>
+</div>
+
+<script>
+	import { createKitten, legDuration } from './kittenMotion';
+
+	const lane = document.querySelector<SVGSVGElement>('.sunset .cat')!;
+	const renderCat = createKitten(lane.querySelector('.kitten')!);
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	let width = 0;
+	let visible = false;
+	let frame = 0;
+	let last = 0;
+	let clock = 0;
+
+	function draw() {
+		const t = reduced.matches ? 0 : clock % (2 * legDuration);
+		const back = t >= legDuration;
+		renderCat(back ? 2 * legDuration - t : t, width / 11, 24, 1, back, width);
+	}
+
+	function tick(now: number) {
+		if (last) clock += Math.min(now - last, 100) / 1500;
+		last = now;
+		draw();
+		frame = requestAnimationFrame(tick);
+	}
+
+	function sync() {
+		cancelAnimationFrame(frame);
+		last = 0;
+		if (!width) return;
+		draw();
+		if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+	}
+
+	new ResizeObserver(([entry]) => {
+		const rect = entry.contentRect;
+		width = rect.height ? (rect.width * 24) / rect.height : 0;
+		if (width) lane.setAttribute('viewBox', `0 0 ${width} 24`);
+		sync();
+	}).observe(lane);
+	new IntersectionObserver(([entry]) => {
+		visible = entry.isIntersecting;
+		sync();
+	}).observe(lane);
+	document.addEventListener('visibilitychange', sync);
+	reduced.addEventListener('change', sync);
+</script>
+
+<style>
+	.sunset {
+		position: relative;
+		height: clamp(15rem, 19vw, 19rem);
+		isolation: isolate;
+		--cell: calc(100% / 12);
+
+		pointer-events: none;
+	}
+	.sunset .mark {
+		position: absolute;
+		width: clamp(10rem, 15vw, 16rem);
+		height: auto;
+		aspect-ratio: 17/7;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		color: var(--ink);
+		shape-rendering: crispEdges;
+	}
+	.sunset .band {
+		height: 25%;
+	}
+	.sunset .dawn {
+		background: #ff891f;
+	}
+	.sunset .heat {
+		background: #ff5a36;
+	}
+	.sunset .fire {
+		background: #e43220;
+	}
+	.sunset .dusk {
+		background: #bd2031;
+	}
+	.sunset:after {
+		content: '';
+		position: absolute;
+		inset: 0 var(--cell);
+		border-inline: 1px solid #43172533;
+		pointer-events: none;
+	}
+
+	.sunset .cat,
+	.sunset .runner {
+		position: absolute;
+		color: #211427;
+		shape-rendering: crispEdges;
+		bottom: 50%;
+		width: 100%;
+		height: 2.75rem;
+		left: 0;
+		--bg: #ff5a36;
+	}
+	.sunset .runner {
+		width: 3.25rem;
+		height: 3.25rem;
+		left: auto;
+		right: 20%;
+		bottom: 75%;
+		transform: scaleX(-1);
+	}
+
+	@media (max-width: 48rem) {
+		.sunset {
+			height: 12rem;
+			--cell: calc(100% / 11);
+		}
+		.sunset .mark {
+			width: 8.5rem;
+		}
+		.sunset .cat {
+			height: 2rem;
+		}
+		.sunset .runner {
+			width: 2.5rem;
+			height: 2.5rem;
+			right: 16%;
+		}
+	}
+</style>

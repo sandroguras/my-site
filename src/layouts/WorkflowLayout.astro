@@ -2,6 +2,7 @@
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import ContactModal from '../mockup/ContactModal.astro';
+import FooterSunset from '../mockup/FooterSunset.astro';
 import '../mockup/preview.css';
 import sections from '../mockup/sections.css?url';
 import geist from '../mockup/geist-latin-wght-normal.woff2?url';
@@ -187,12 +188,24 @@ const home = isHome ? '' : '/';
 		</header>
 		<slot />
 		<footer>
-			<a class="brand" href={isHome ? '#top' : '/'}
-				><svg aria-hidden="true"><use href="#sg"></use></svg>Sandro Guras</a
-			><a href="https://www.linkedin.com/in/gurasan/"
-				>LinkedIn<svg class="pixel-arrow" aria-hidden="true"><use href="#pixel-arrow"></use></svg
-				></a
-			><a href="/blog">Blog</a>
+			<div class="footer-identity">
+				<a class="brand" href={isHome ? '#top' : '/'}>
+					<svg aria-hidden="true"><use href="#sg"></use></svg>Sandro Guras
+				</a>
+				<div class="footer-location">
+					<svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+						<path fill-rule="evenodd" d="M4 0h8v2h2v2h2v8h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2zM4 2v2H2v8h2v2h8v-2h2V4h-2V2z" />
+						<path d="M7 4h2v4h3v2H7z" />
+					</svg>
+					<span>Washington, DC<time id="dc-time"></time></span>
+				</div>
+			</div>
+			<a class="linkedin" href="https://www.linkedin.com/in/gurasan/" aria-label="LinkedIn" title="LinkedIn">
+				<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+					<path fill-rule="evenodd" d="M2 0h20a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2ZM5.35 3.25a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 1 0 0-4.2ZM3.55 9h3.6v11.5h-3.6ZM9.4 9h3.43v1.58h.05c.48-.92 1.65-1.9 3.4-1.9 3.64 0 4.31 2.39 4.31 5.5v6.32H17v-5.6c0-1.34-.03-3.05-1.88-3.05-1.89 0-2.16 1.45-2.16 2.95v5.7H9.4Z" />
+				</svg>
+			</a>
+			<a href="/blog">Blog</a>
 			<a href="#top" aria-label="Back to top" class="back-to-top">
 				<svg
 					aria-hidden="true"
@@ -205,8 +218,8 @@ const home = isHome ? '' : '/';
 					<path d="M4 0H7V1H8V2H9V3H10V4H11V6H9V5H8V4H7V11H4V4H3V5H2V6H0V4H1V3H2V2H3V1H4Z"></path>
 				</svg>
 			</a>
-			<svg aria-hidden="true"><use href="#bot"></use></svg>
 		</footer>
+		<FooterSunset />
 		<ContactModal />
 		<script src="../mockup/navigation.ts"></script>
 		{onVercel && <Analytics />}
