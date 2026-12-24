@@ -307,6 +307,13 @@ article[hidden] {
 	align-self: center;
 	font-size: 1.125rem;
 }
+.about p {
+	margin-bottom: 1em;
+	text-wrap: pretty;
+}
+.about p:last-child {
+	margin-bottom: 0;
+}
 @media (max-width: 65.625rem) {
 	article {
 		grid-template-columns: 1fr;
