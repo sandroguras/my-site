@@ -1,10 +1,10 @@
 ---
-name: 'Chris Bartlett'
+name: 'Chris Bartlet'
 image: '../../images/testimonials/Chris_B.webp'
-imageAlt: 'Chris Bartlett'
+imageAlt: 'Chris Bartlet'
 shortCopy: 'It has been an absolute pleasure in working for David at Bullishfor the last two years...'
 reviewDate: '2023-03-09'
-order: 1
+order: 2
 ---
 
 It has been an absolute pleasure in working for David at Bullish (and Block.one) for the last two years. He is an exceptional manager in terms of web development knowledge, leadership skills, project and product management skills and also people skills.

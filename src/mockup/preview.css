@@ -130,18 +130,6 @@ header a,
 #menu {
 	display: none;
 }
-/* Align section content with the hero rails. */
-.guided {
-	--rail-inset: calc(100% / 12);
-	--gutter: max(var(--rail-inset), (100% - 90rem) / 2);
-}
-.guided :is(.testimonials, .end) {
-	padding-inline: calc(var(--gutter) + var(--pad));
-}
-.guided .integrations > p {
-	padding-inline: calc(var(--gutter) + 0.25rem);
-	text-wrap: balance;
-}
 .opening {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -161,7 +149,7 @@ header a,
 }
 .rails {
 	position: absolute;
-	inset: 0 var(--rail-inset);
+	inset: 0 calc(100% / 12);
 	border-inline: var(--line);
 	z-index: -1;
 }
@@ -396,8 +384,8 @@ footer > svg {
 	.hero {
 		min-height: 25rem;
 	}
-	.guided {
-		--rail-inset: 5%;
+	.rails {
+		inset-inline: 5%;
 	}
 	@media (max-height: 42rem) {
 		.opening .hero .explore {
@@ -425,16 +413,7 @@ footer > svg {
 		line-height: 1.75rem;
 	}
 	.network {
-		padding: 4.5rem 0;
-	}
-	.guided .network .flow {
-		width: calc(100% - 2rem);
-	}
-	.guided .network #run {
-		width: calc(100% - 2 * var(--gutter));
-	}
-	.guided .network :is(h2, .intro, .factory-cta) {
-		padding-inline: calc(var(--gutter) + 0.25rem);
+		padding: 4.5rem 1rem;
 	}
 	p {
 		margin-bottom: 1.25rem;

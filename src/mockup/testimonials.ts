@@ -4,7 +4,6 @@ import { A11y, Navigation, Pagination } from 'swiper/modules';
 
 const testimonials = new Swiper('.testimonials .swiper', {
 	modules: [Navigation, Pagination, A11y],
-	initialSlide: 2,
 	loop: true,
 	spaceBetween: 48,
 	grabCursor: true,

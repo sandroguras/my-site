@@ -30,13 +30,31 @@ const serviceIcons: Record<string, string> = {
 	'ai-training': trainingIcon
 };
 
-const excerpts: Record<string, string> = {
-	'chris-bartlett': "He led the Web Development department of several developers and contractors to many successes…",
-	'alex-radulescu':
-		'He continuously improved the system, bringing down release downtimes from 30-40 minutes to 0 seconds…',
-	'mike-dulik': 'His innovative nature helped to transform our dev practice…',
-	'simion-nacu':
-		'He will make a very good addition to any team looking for a strong creative professional.'
+const excerpts: Record<string, { intro: string; highlight: string; ending: string; affiliation: string }> = {
+	'alex-radulescu': {
+		intro: 'He continuously improved the system, bringing down release downtimes from ',
+		highlight: '30–40 minutes to 0 seconds',
+		ending: '…',
+		affiliation: 'Director of Web Engineering · Bullish'
+	},
+	'chris-bartlett': {
+		intro: '…would ensure all our projects were not only delivered ',
+		highlight: 'on time but to budget and to spec',
+		ending: '.',
+		affiliation: 'Full Stack Engineer · Tailscale'
+	},
+	'mike-dulik': {
+		intro: 'His innovative nature helped to ',
+		highlight: 'transform our dev practice',
+		ending: ', and many of his findings are still helping us to work better as a team.',
+		affiliation: 'Software Engineer · Deloitte Digital'
+	},
+	'simion-nacu': {
+		intro: 'I have always felt confident that things would be ',
+		highlight: 'handled in a timely manner',
+		ending: ' and that he was willing to go up and above when necessary.',
+		affiliation: 'Lead Frontend Developer · PricerQX'
+	}
 };
 const reviews = (await getCollection('testimonials'))
 	.filter((review) => excerpts[review.id])
@@ -64,7 +82,7 @@ const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, relea
 	title="Sandro Guras — AI Developer & Process Automator"
 	description="Sandro Guras builds custom AI tools and connects the apps your team already uses to automate repetitive work, from sorting emails to testing code."
 >
-	<main class="guided">
+	<main>
 		<div class="opening">
 			<section class="hero">
 				<div class="rails"></div><div class="orbit"></div>
@@ -167,18 +185,25 @@ const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, relea
 			aria-label="Testimonials"
 			aria-roledescription="carousel"
 		>
+			<svg class="quote-mark" viewBox="0 0 18 11" width="72" height="44"
+				fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+				<path d="M4 0h4v2H5v2H3v1h5v6H0V4h2V2h2zM14 0h4v2h-3v2h-2v1h5v6h-8V4h2V2h2z" />
+			</svg>
 			<div class="swiper">
 				<div class="swiper-wrapper">
 					{
-						reviews.map(({ id, data }) => (
-							<figure class="swiper-slide">
-								<blockquote>“{excerpts[id]}”</blockquote>
-								<figcaption>
-									{data.name}
-									{id === 'mike-dulik' ? ', Grafik' : ''}
-								</figcaption>
-							</figure>
-						))
+						reviews.map(({ id, data }) => {
+							const { intro, highlight, ending, affiliation } = excerpts[id];
+							return (
+								<figure class="swiper-slide">
+									<blockquote>{intro}<span>{highlight}</span>{ending}</blockquote>
+									<figcaption>
+										{data.name}
+										<small>{affiliation}</small>
+									</figcaption>
+								</figure>
+							);
+						})
 					}
 				</div>
 			</div>

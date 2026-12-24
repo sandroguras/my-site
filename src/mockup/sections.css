@@ -2,25 +2,31 @@
 	padding: 10rem 1rem 5rem;
 }
 .grid {
+	max-width: 108rem;
+	margin: auto;
 	display: grid;
 	border-block: var(--line);
-	padding-inline: var(--gutter);
+	padding-inline: var(--pad);
 }
-.services.grid {
-	margin-inline: var(--gutter);
-	padding-inline: 0;
-	border-bottom: none;
+.services {
 	grid-template-columns: minmax(15rem, 22%) minmax(0, 1fr);
 	align-items: start;
 }
 .categories {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	padding-inline: var(--gutter);
+	max-width: 108rem;
+	margin: auto;
+	padding-inline: var(--pad);
 }
 .categories button {
 	padding: 1rem 0.25rem;
 	font-weight: 500;
+	border-inline-start: var(--line);
+	border-top: var(--line);
+}
+.categories button:last-child {
+	border-inline-end: var(--line);
 }
 .categories button:hover,
 .categories button[aria-pressed='true'] {
@@ -51,6 +57,7 @@ aside {
 aside a {
 	display: block;
 	padding: 0.625rem 0.75rem;
+	border-bottom: var(--line);
 	color: #616164;
 }
 aside a.active {
@@ -61,12 +68,13 @@ aside a.active {
 .workflows {
 	align-self: stretch;
 	display: grid;
+	border-inline: var(--line);
 }
 article {
 	display: grid;
 	grid-template-columns: 1.1fr 1fr;
 	align-items: center;
-	padding: var(--pad) 0 var(--pad) var(--pad);
+	padding: var(--pad);
 	gap: var(--pad);
 	min-height: 28.75rem;
 	scroll-margin-top: 3.75rem;
@@ -179,13 +187,20 @@ article[hidden] {
 	border-left: var(--line);
 	font-size: 1.25rem;
 }
-.about > :first-child {
-	border-left: none;
+.about > :last-child {
+	border-right: var(--line);
 }
 .testimonials {
 	background: var(--soft);
 	text-align: center;
 	padding: clamp(4rem, 8vw, 7.5rem) 1rem clamp(2.75rem, 6vw, 5.5rem);
+}
+.quote-mark {
+	display: block;
+	width: clamp(2.25rem, 5vw, 4.5rem);
+	height: auto;
+	margin: 0 auto clamp(1.25rem, 2vw, 2rem);
+	color: var(--accent);
 }
 .testimonials .swiper-wrapper {
 	display: flex;
@@ -220,6 +235,19 @@ article[hidden] {
 	line-height: 1.26;
 	letter-spacing: -0.025em;
 	text-wrap: balance;
+}
+.testimonials blockquote span {
+	background: repeating-linear-gradient(90deg, var(--accent) 0 0.15em, transparent 0.15em 0.2em)
+		left bottom / 100% 0.075em no-repeat;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.testimonials figcaption small {
+	text-wrap: balance;
+	display: block;
+	margin-top: 0.25rem;
+	font: 0.8125rem/1.5 'JetBrains Mono Variable', monospace;
+	letter-spacing: normal;
 }
 .testimonials figcaption {
 	margin-top: 1.75rem;
@@ -305,9 +333,6 @@ article[hidden] {
 	.about {
 		grid-template-columns: 1fr 2fr;
 	}
-	.about > div:first-of-type {
-		border-left: none;
-	}
 	.about h2 {
 		display: none;
 	}
@@ -321,7 +346,7 @@ article[hidden] {
 	#services h2 {
 		padding: 5rem 0 2.5rem;
 	}
-	.services.grid {
+	.services {
 		display: block;
 	}
 	.categories button {
@@ -341,13 +366,14 @@ article[hidden] {
 		white-space: nowrap;
 		padding: 0.875rem;
 		font-size: 0.875rem;
+		border: none;
 	}
 	aside a.active {
 		background: transparent;
 		box-shadow: inset 0 -0.125rem var(--accent);
 	}
 	article {
-		padding: 1.25rem 0;
+		padding-block: 1.25rem;
 	}
 	.art,
 	.about img {

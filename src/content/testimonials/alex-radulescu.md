@@ -4,7 +4,7 @@ image: '../../images/testimonials/Alex_R.webp'
 imageAlt: 'Alex Radulescu'
 shortCopy: 'It has been a pleasure working with David and I strongly recommend him....'
 reviewDate: '2023-03-09'
-order: 2
+order: 1
 ---
 
 It has been a pleasure working with David and I strongly recommend him.
