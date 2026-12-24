@@ -10,6 +10,7 @@
 				</svg>
 			</button>
 		</div>
+		<div id="contact-service" hidden></div>
 		<div id="form-host" aria-live="polite"></div>
 	</div>
 </div>
@@ -19,6 +20,7 @@
 	const close = modal.querySelector('button')!;
 	const background = document.querySelectorAll<HTMLElement>('body > :is(header, main, footer)');
 	const host = document.querySelector<HTMLElement>('#form-host')!;
+	const service = modal.querySelector<HTMLElement>('#contact-service')!;
 	let formReady: Promise<void> | undefined;
 	async function loadForm() {
 		host.textContent = 'Loading form…';
@@ -48,6 +50,9 @@
 				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 				event.preventDefault();
 				opener = link;
+				modal.dataset.service = link.dataset.service ?? '';
+				service.hidden = !modal.dataset.service;
+				service.textContent = modal.dataset.service;
 				modal.hidden = false;
 				formReady ??= loadForm();
 				background.forEach((el) => (el.inert = true));
@@ -69,6 +74,12 @@
 </script>
 
 <style>
+	#contact-service {
+		margin: 1.25rem 2rem 0;
+		font: 0.9375rem 'JetBrains Mono Variable', monospace;
+		border-left: 0.25rem solid var(--accent);
+		padding-left: 0.75rem;
+	}
 	:global(html:has(#contact-modal:not([hidden]))) {
 		overflow: hidden;
 	}

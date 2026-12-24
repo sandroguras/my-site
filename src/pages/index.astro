@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import { serviceGroups } from '../mockup/services';
+import BusinessIcon from '../mockup/BusinessIcon.astro';
 import Factory from '../mockup/Factory.astro';
 import Delivery from '../mockup/Delivery.astro';
 import portrait from '../images/sandro-guras-white-polo.png';
@@ -52,118 +54,10 @@ const platforms = [
 	['GitHub', github],
 	['Zapier', zapier]
 ];
-const flows = [
-	{
-		id: 'planning',
-		tab: 'Ticket generation',
-		title: 'Turn a brief into tickets',
-		body: 'AI turns feature requests into actionable tickets, complete with technical requirements, acceptance criteria and dependencies.',
-		steps: [
-			'A customer asks for a CSV export of filtered orders.',
-			'The planner maps the order filters, permissions and download code.',
-			'It creates three linked tickets for the button, the CSV writer and the download tests.'
-		]
-	},
-	{
-		id: 'features',
-		tab: 'AI coding agents',
-		title: 'Build features from the backlog',
-		body: 'Autonomous coding agents pick up tickets, write code, add tests and open pull requests for review.',
-		steps: [
-			'A ticket asks for saved filters on the orders page.',
-			'The agent stores filters in the URL and restores them on reload.',
-			'Your team gets a preview link and a test showing that shared links work.'
-		]
-	},
-	{
-		id: 'bugs',
-		tab: 'Automated bug fixes',
-		title: 'Catch bugs and fix the cause',
-		body: 'AI investigates failed tests, identifies the root cause, implements fixes and reruns checks until they pass.',
-		steps: [
-			'A CSV test finds that a comma in a customer name creates an extra column.',
-			'The agent fixes field quoting and adds the failing name as a regression test.',
-			'The tester reruns the full suite and attaches the results to the pull request.'
-		]
-	},
-	{
-		id: 'releases',
-		tab: 'Release automation',
-		title: 'Ship and verify each release',
-		body: 'AI prepares release notes, deploys approved changes, verifies production and alerts your team if something goes wrong.',
-		steps: [
-			'The release agent groups the merged tickets and drafts release notes.',
-			'It deploys to staging and runs a sample order export.',
-			'After approval, it deploys to production, checks the download and alerts the team if it fails.'
-		]
-	},
-	{
-		id: 'on-premises',
-		tab: 'On-premises AI',
-		title: 'Run custom AI on your own servers',
-		body: 'I set up AI on your hardware so your team can work with sensitive documents inside your network.',
-		steps: [
-			'We choose a model that fits your hardware and test it on a typical task.',
-			'I deploy it behind your sign-in system and connect approved internal tools.',
-			'We test access with different staff roles and set up monitoring and updates.'
-		]
-	},
-	{
-		id: 'chatbots',
-		tab: 'Custom chatbots',
-		title: 'Give customers a chatbot that can act',
-		body: 'I build AI chatbots for your website or team chat. They can answer questions, look up records and hand complex cases to a person.',
-		steps: [
-			'A signed-in customer asks where their order is.',
-			'The chatbot checks the order and shares the latest tracking update.',
-			'If the shipment is overdue, it opens a support ticket with the order details and conversation.'
-		]
-	},
-	{
-		id: 'ai-training',
-		tab: 'AI training',
-		title: 'Train AI on your knowledge base',
-		body: 'I use your internal guides, policies and expert answers to train AI for your business. I connect it to the latest documents so it can cite its sources.',
-		steps: [
-			'We select approved material and turn real questions into training examples.',
-			'I fine-tune the model on those examples and test it on questions it hasn’t seen.',
-			'Your experts review answers and citations, including cases where the AI should ask for help.'
-		]
-	},
-	{
-		id: 'inbox',
-		tab: 'Inbox triage',
-		title: 'Sort incoming mail',
-		body: 'AI sorts requests by topic and drafts replies for your team to review.',
-		steps: [
-			'A customer sends a billing question.',
-			'AI labels it and drafts a response using your help articles.',
-			'Your billing team checks the draft before sending it.'
-		]
-	},
-	{
-		id: 'docs',
-		tab: 'Document review',
-		title: 'Review documents',
-		body: 'AI pulls deadlines and action items from contracts and flags missing details.',
-		steps: [
-			'A contract arrives in a shared folder.',
-			'AI extracts dates and links them to the source clauses.',
-			'A reviewer confirms the deadlines before adding reminders.'
-		]
-	},
-	{
-		id: 'notes',
-		tab: 'Meeting notes',
-		title: 'Turn notes into tasks',
-		body: 'AI finds decisions in meeting notes and prepares a task list for each person.',
-		steps: [
-			'Your team saves meeting notes in Google Docs.',
-			'AI groups action items by owner and due date.',
-			'The organizer checks the assignments and shares the list.'
-		]
-	}
-];
+const flows = serviceGroups.flatMap(({ label, services }) =>
+	services.map((service) => ({ ...service, group: label }))
+);
+const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, releases: 3 };
 ---
 
 <WorkflowLayout
@@ -221,23 +115,24 @@ const flows = [
 		<Factory />
 		<section id="services">
 			<h2>What I can automate</h2>
+			<div class="categories" role="group" aria-label="Service categories">
+				{serviceGroups.map(({ label, services }, i) => (
+					<button type="button" aria-pressed={i === 0} data-group={label} data-first={services[0].id}>
+						{label}
+					</button>
+				))}
+			</div>
 			<div class="services grid">
 				<aside aria-label="Automation examples">
-					{
-						flows.map((f, i) => (
-							<a href={'#' + f.id} class:list={{ active: i === 0 }}>
-								{f.tab}
-							</a>
-						))
-					}
+					{flows.map((f, i) => (
+						<a href={'#' + f.id} data-group={f.group} hidden={f.group !== serviceGroups[0].label}
+							class:list={{ active: i === 0 }}>{f.tab}</a>
+					))}
 				</aside>
-				<select aria-label="Choose an automation"
-					>{flows.map((f) => <option value={f.id}>{f.tab}</option>)}</select
-				>
 				<div class="workflows">
 					{
 						flows.map((f, i) => (
-							<article id={f.id} aria-labelledby={f.id + '-title'}>
+							<article hidden={i !== 0} id={f.id} aria-labelledby={f.id + '-title'}>
 								<div class="copy">
 									<h3 id={f.id + '-title'}>{f.title}</h3>
 									<p>{f.body}</p>
@@ -246,35 +141,18 @@ const flows = [
 											<li>{s}</li>
 										))}
 									</ol>
+									<a class="service-cta" href="#contact" aria-haspopup="dialog"
+										aria-controls="contact-modal" data-service={f.tab}>
+										{f.cta}<svg class="pixel-arrow" aria-hidden="true"><use href="#pixel-arrow" /></svg>
+									</a>
 								</div>
 								<div class="art" aria-hidden="true">
-									{i < 4 ? (
-										<canvas width="96" height="73" data-role={i} />
+									{f.id in roles ? (
+										<canvas width="96" height="73" data-role={roles[f.id]} />
 									) : serviceIcons[f.id] ? (
 										<img class="service-icon" src={serviceIcons[f.id]} alt="" loading="lazy" />
-									) : f.id === 'inbox' ? (
-										<div class="window">
-											<b>● ● ●</b>
-											<i />
-											<i />
-											<i />
-											<svg>
-												<use href="#bot" />
-											</svg>
-										</div>
-									) : f.id === 'docs' ? (
-										<div class="paper">
-											<i />
-											<i />
-											<i />
-											<span />
-										</div>
 									) : (
-										<div class="calendar">
-											{Array.from({ length: 12 }, (_, n) => (
-												<b>{[2, 5, 7].includes(n) ? '✓' : ''}</b>
-											))}
-										</div>
+										<BusinessIcon service={f.id} />
 									)}
 								</div>
 							</article>
