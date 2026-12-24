@@ -36,8 +36,8 @@ const runs = [
 >
 	<h2 id="factory-title">The AI coding factory</h2>
 	<p class="intro">
-		You set the goal. AI agents write a plan, build the feature, test it and fix failures. Once it
-		ships, they pick up the next task.
+		You bring the ideas. AI agents turn them into working software. They plan, code, test and
+		ship around the clock, picking up the next task as they go.
 	</p>
 	<div class="flow">
 		<canvas
@@ -94,6 +94,12 @@ const runs = [
 			<strong id="event-title">Queued</strong><p id="event-copy">{runs[0][0]}</p>
 		</div>
 	</div>
+	<div class="factory-cta">
+		Want a coding factory of your own?
+		<a href="#contact" aria-haspopup="dialog" aria-controls="contact-modal">
+			Let’s build one<svg class="pixel-arrow" aria-hidden="true"><use href="#pixel-arrow" /></svg>
+		</a>
+	</div>
 </coding-factory>
 <style>
 	coding-factory,
@@ -111,6 +117,26 @@ const runs = [
 		text-wrap: balance;
 		margin: 1.375rem auto 0;
 		color: inherit;
+	}
+	.factory-cta {
+		margin-top: 2.25rem;
+		text-align: center;
+		font-size: 1.125rem;
+	}
+	.factory-cta a {
+		display: flex;
+		align-items: center;
+		width: fit-content;
+		min-height: 2.75rem;
+		margin: 0 auto;
+		font-weight: 550;
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-underline-offset: 0.25em;
+	}
+	.factory-cta a:is(:hover, :focus-visible) {
+		text-decoration-thickness: 0.15em;
+		background: transparent;
 	}
 	.flow {
 		max-width: 72.5rem;
