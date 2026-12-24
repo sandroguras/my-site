@@ -124,3 +124,14 @@ const carousel = new IntersectionObserver(
 	{ rootMargin: '100% 0px' }
 );
 carousel.observe(document.querySelector('.testimonials')!);
+
+const endAction = document.querySelector('.end-action');
+if (endAction && !reducedMotion.matches) {
+	endAction.classList.add('waiting');
+	const observer = new IntersectionObserver(([entry]) => {
+		if (!entry.isIntersecting) return;
+		endAction.classList.remove('waiting');
+		observer.disconnect();
+	}, { threshold: 0.5 });
+	observer.observe(endAction);
+}

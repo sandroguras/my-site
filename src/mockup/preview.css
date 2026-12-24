@@ -282,20 +282,6 @@ p {
 	color: #414143;
 	max-width: 48ch;
 }
-.end a {
-	display: inline-block;
-	list-style: none;
-	background: #efefeb;
-	padding: 0.625rem 1rem;
-	border-radius: 0.3125rem;
-}
-.end {
-	display: flex;
-	justify-content: space-between;
-	gap: 1.25rem;
-	padding-block: 3.75rem;
-	border: none;
-}
 .end h2,
 .about h3 {
 	font-size: 2.75rem;
@@ -307,11 +293,36 @@ p {
 	text-underline-offset: 0.375rem;
 }
 .end {
+	justify-content: space-between;
+	gap: 2rem;
 	background: #161520;
 	color: white;
 	padding: 5.5rem var(--pad);
 }
+.end p {
+	color: inherit;
+	max-width: 54ch;
+	margin: 1rem 0 0;
+	font-size: 1.125rem;
+	text-wrap: pretty;
+}
+.end-action {
+	display: grid;
+	justify-items: center;
+	gap: 0.75rem;
+	flex: none;
+}
+.end-action > svg {
+	width: 9rem;
+	--edge: #c1dfff;
+}
+.end-action.waiting svg * {
+	animation-play-state: paused;
+}
 .end a {
+	padding: 1rem 1.5rem;
+	border-radius: 0.3125rem;
+	font-weight: 600;
 	background: var(--bg);
 	color: var(--ink);
 }
@@ -417,6 +428,18 @@ footer > svg {
 	}
 	p {
 		margin-bottom: 1.25rem;
+	}
+	.end {
+		flex-direction: column;
+		text-align: center;
+	}
+	.end h2 {
+		text-align: center;
+		text-wrap: balance;
+	}
+	.end p {
+		font-size: 1rem;
+		text-wrap: balance;
 	}
 	.end,
 	footer {

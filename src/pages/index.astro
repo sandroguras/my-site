@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { serviceGroups } from '../mockup/services';
 import BusinessIcon from '../mockup/BusinessIcon.astro';
 import Factory from '../mockup/Factory.astro';
+import MailDelivered from '../lib/components/MailDelivered.svelte';
 import Delivery from '../mockup/Delivery.astro';
 import portrait from '../images/sandro-guras-white-polo.png';
 import claude from '../mockup/claude-color.svg?no-inline';
@@ -248,11 +249,21 @@ const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, relea
 			</div>
 		</section>
 		<section class="end">
-			<h2>What would you automate?</h2><a href="#contact" aria-haspopup="dialog" aria-controls="contact-modal"
-				>Get in touch<svg class="pixel-arrow" aria-hidden="true"
-					><use href="#pixel-arrow"></use></svg
-				></a
-			>
+			<div>
+				<h2>Let’s give your team time back.</h2>
+				<p>
+					Share your workflow and I’ll help you identify where AI and automation can make
+					the biggest difference.
+				</p>
+			</div>
+			<div class="end-action">
+				<MailDelivered />
+				<a href="#contact" aria-haspopup="dialog" aria-controls="contact-modal">
+					Discuss your project<svg class="pixel-arrow" aria-hidden="true"
+						><use href="#pixel-arrow"></use></svg
+					>
+				</a>
+			</div>
 		</section>
 	</main>
 	<script src="../mockup/preview.ts"></script>
