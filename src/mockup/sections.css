@@ -2,11 +2,9 @@
 	padding: 10rem 1rem 5rem;
 }
 .grid {
-	max-width: 108rem;
-	margin: auto;
 	display: grid;
 	border-block: var(--line);
-	padding-inline: var(--pad);
+	padding-inline: var(--gutter);
 }
 .services {
 	grid-template-columns: minmax(15rem, 22%) minmax(0, 1fr);
@@ -15,9 +13,7 @@
 .categories {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	max-width: 108rem;
-	margin: auto;
-	padding-inline: var(--pad);
+	padding-inline: var(--gutter);
 }
 .categories button {
 	padding: 1rem 0.25rem;
@@ -25,8 +21,8 @@
 	border-inline-start: var(--line);
 	border-top: var(--line);
 }
-.categories button:last-child {
-	border-inline-end: var(--line);
+.categories button:first-child {
+	border-inline-start: none;
 }
 .categories button:hover,
 .categories button[aria-pressed='true'] {
@@ -68,7 +64,7 @@ aside a.active {
 .workflows {
 	align-self: stretch;
 	display: grid;
-	border-inline: var(--line);
+	border-inline-start: var(--line);
 }
 article {
 	display: grid;
@@ -187,8 +183,8 @@ article[hidden] {
 	border-left: var(--line);
 	font-size: 1.25rem;
 }
-.about > :last-child {
-	border-right: var(--line);
+.about > :first-child {
+	border-left: none;
 }
 .testimonials {
 	background: var(--soft);
@@ -313,6 +309,9 @@ article[hidden] {
 	.about {
 		grid-template-columns: 1fr 2fr;
 	}
+	.about > div:first-of-type {
+		border-left: none;
+	}
 	.about h2 {
 		display: none;
 	}
@@ -325,6 +324,9 @@ article[hidden] {
 	}
 	#services h2 {
 		padding: 5rem 0 2.5rem;
+	}
+	.workflows {
+		border-inline-start: none;
 	}
 	.services {
 		display: block;

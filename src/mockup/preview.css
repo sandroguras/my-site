@@ -130,6 +130,34 @@ header a,
 #menu {
 	display: none;
 }
+/* Extend the hero's outer columns behind the content, skipping the moving logos. */
+.guided {
+	--rail-inset: calc(100% / 12);
+	--gutter: max(var(--rail-inset), (100% - 90rem) / 2);
+}
+.guided :is(.integrations > p, .network, #services, .testimonials, .about, .end) {
+	position: relative;
+	isolation: isolate;
+}
+.guided :is(.integrations > p, .network, #services, .testimonials, .about, .end)::before {
+	content: '';
+	position: absolute;
+	inset: 0 var(--gutter);
+	border-inline: var(--line);
+	opacity: 0.6;
+	pointer-events: none;
+	z-index: -1;
+}
+.guided .end::before {
+	border-color: rgb(255 255 255 / 16%);
+}
+.guided :is(.testimonials, .end) {
+	padding-inline: calc(var(--gutter) + var(--pad));
+}
+.guided .integrations > p {
+	padding-inline: calc(var(--gutter) + 0.25rem);
+	text-wrap: balance;
+}
 .opening {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -149,7 +177,7 @@ header a,
 }
 .rails {
 	position: absolute;
-	inset: 0 8.333%;
+	inset: 0 var(--rail-inset);
 	border-inline: var(--line);
 	z-index: -1;
 }
@@ -384,8 +412,8 @@ footer > svg {
 	.hero {
 		min-height: 25rem;
 	}
-	.rails {
-		inset-inline: 5%;
+	.guided {
+		--rail-inset: 5%;
 	}
 	@media (max-height: 42rem) {
 		.opening .hero .explore {
@@ -413,7 +441,16 @@ footer > svg {
 		line-height: 1.75rem;
 	}
 	.network {
-		padding: 4.5rem 1rem;
+		padding: 4.5rem 0;
+	}
+	.guided .network .flow {
+		width: calc(100% - 2rem);
+	}
+	.guided .network #run {
+		width: calc(100% - 2 * var(--gutter));
+	}
+	.guided .network :is(h2, .intro, .factory-cta) {
+		padding-inline: calc(var(--gutter) + 0.25rem);
 	}
 	p {
 		margin-bottom: 1.25rem;
