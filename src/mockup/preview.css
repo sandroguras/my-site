@@ -130,26 +130,10 @@ header a,
 #menu {
 	display: none;
 }
-/* Extend the hero's outer columns behind the content, skipping the moving logos. */
+/* Align section content with the hero rails. */
 .guided {
 	--rail-inset: calc(100% / 12);
 	--gutter: max(var(--rail-inset), (100% - 90rem) / 2);
-}
-.guided :is(.integrations > p, .network, #services, .testimonials, .about, .end) {
-	position: relative;
-	isolation: isolate;
-}
-.guided :is(.integrations > p, .network, #services, .testimonials, .about, .end)::before {
-	content: '';
-	position: absolute;
-	inset: 0 var(--gutter);
-	border-inline: var(--line);
-	opacity: 0.6;
-	pointer-events: none;
-	z-index: -1;
-}
-.guided .end::before {
-	border-color: rgb(255 255 255 / 16%);
 }
 .guided :is(.testimonials, .end) {
 	padding-inline: calc(var(--gutter) + var(--pad));
