@@ -1,196 +1,239 @@
 export const serviceGroups = [
 	{
-		label: 'Business automation',
+		id: 'software-development',
+		color: '#ffbf36',
+		title: 'Automate the path from ticket to release.',
+		body: 'I connect your issue tracker, codebase and deployment tools. AI agents open pull requests, write regression tests and verify releases. Your engineers decide what ships.',
+		label: 'Software development',
 		services: [
 			{
-				id: 'inbox',
-				tab: 'Inbox automation',
-				title: 'Spend less time in your inbox',
-				body: 'AI sorts incoming email, routes requests to the right people and drafts replies using your company’s policies.',
-				cta: 'Automate my inbox',
-				steps: [
-					'A customer emails about an unexpected charge.',
-					'AI checks the account and drafts a reply using your billing policy.',
-					'Your billing team reviews the draft and sends it with one click.'
-				]
+				id: 'planning',
+				tab: 'Backlog management',
+				title: 'Automated backlog management',
+				body: 'I build AI agents that read product briefs alongside your codebase and break features into tickets your engineers can review.',
+				capabilities: [
+					'Identify technical requirements and open questions',
+					'Split features into tasks and subtasks',
+					'Draft acceptance criteria for each ticket',
+					'Link dependencies across tickets',
+					'Create tickets in Jira, Linear or GitHub'
+				],
+				outcome:
+					'A backlog organized by dependency, with a clear scope and a definition of done for each ticket.'
 			},
 			{
-				id: 'docs',
-				tab: 'Document processing',
-				title: 'Catch deadlines buried in contracts',
-				body: 'AI finds key dates, links them to the original clauses and flags missing details before you sign.',
-				cta: 'Automate my paperwork',
-				steps: [
-					'A contract arrives in a shared folder.',
-					'AI extracts dates and links them to the source clauses.',
-					'A reviewer confirms the deadlines before adding reminders.'
-				]
+				id: 'features',
+				tab: 'AI coding agents',
+				title: 'AI coding agents',
+				body: 'I connect coding agents to your repository and issue tracker so they can work on tickets your engineers approve.',
+				capabilities: [
+					'Map a ticket to the files it affects',
+					'Draft code changes on a separate branch',
+					'Add tests and run your existing checks',
+					'Open a pull request linked to the ticket'
+				],
+				outcome:
+					'A pull request with a summary of the changes, test results and any questions your reviewers need to resolve.'
 			},
 			{
-				id: 'notes',
-				tab: 'Meeting automation',
-				title: 'Turn conversations into assigned tasks',
-				body: 'AI pulls decisions and action items from meeting notes, so everyone knows what to do next.',
-				cta: 'Simplify my meetings',
-				steps: [
-					'Your team saves meeting notes in Google Docs.',
-					'AI groups action items by owner and due date.',
-					'The organizer checks the assignments and shares the list.'
-				]
+				id: 'bugs',
+				tab: 'Automated bug fixes',
+				title: 'Bug investigation and fixes',
+				body: 'I build agents that investigate failed tests and production errors, then propose fixes for your engineers to review.',
+				capabilities: [
+					'Group related failures and collect relevant logs',
+					'Trace errors to recent code changes',
+					'Write a regression test to reproduce the bug',
+					'Run the proposed fix against your test suite'
+				],
+				outcome:
+					'A proposed patch with test results, or an investigation report if the agent can’t reproduce the issue.'
 			},
 			{
-				id: 'leads',
-				tab: 'Lead qualification',
-				title: 'Spot the leads worth following up on',
-				body: 'AI checks new inquiries against your sales criteria and sends promising leads to the right person.',
-				cta: 'Qualify my leads',
-				steps: [
-					'A visitor requests a quote through your website.',
-					'AI checks the request against your target industries, budget and timeline.',
-					'Your sales rep gets a summary and a suggested follow-up question.'
-				]
-			},
-			{
-				id: 'crm',
-				tab: 'CRM automation',
-				title: 'Keep customer records up to date',
-				body: 'Connect your inbox, calendar and CRM so your team can follow a deal without copying updates between apps.',
-				cta: 'Connect my CRM',
-				steps: [
-					'A prospect emails a revised budget after a call.',
-					'AI matches the email to the deal and flags the new amount for review.',
-					'Once approved, the CRM updates the budget and schedules a follow-up.'
-				]
-			},
-			{
-				id: 'reports',
-				tab: 'Reporting & analytics',
-				title: 'See what changed this week',
-				body: 'AI brings your numbers together, highlights unusual changes and sends a summary with links to the source data.',
-				cta: 'Automate my reports',
-				steps: [
-					'Every Monday, the workflow pulls sales and refund data from your store.',
-					'AI compares the numbers with last week and spots a spike in returns.',
-					'Your team gets a breakdown by product in Slack.'
-				]
-			},
-			{
-				id: 'invoices',
-				tab: 'Invoice processing',
-				title: 'Get invoices ready for approval',
-				body: 'AI extracts invoice details, matches them to purchase orders and flags discrepancies for your finance team.',
-				cta: 'Simplify invoicing',
-				steps: [
-					'A supplier sends a PDF invoice to your accounts inbox.',
-					'AI checks the line items and finds a price above the agreed rate.',
-					'The buyer gets the invoice and the matching order to review side by side.'
-				]
-			},
-			{
-				id: 'social',
-				tab: 'Social media automation',
-				title: 'Turn one article into a week of posts',
-				body: 'AI adapts your content for each channel and queues the drafts for approval.',
-				cta: 'Plan my social posts',
-				steps: [
-					'You publish a new article on your blog.',
-					'AI drafts a LinkedIn post, a short thread and a follow-up question in your voice.',
-					'You edit and approve the posts before they go on the calendar.'
-				]
+				id: 'releases',
+				tab: 'Release automation',
+				title: 'Release automation',
+				body: 'I build deployment pipelines around your existing test suite, environments and approval rules.',
+				capabilities: [
+					'Draft release notes from merged changes',
+					'Deploy to staging and run smoke tests',
+					'Release to production after approval',
+					'Check critical workflows and alert the team to failures'
+				],
+				outcome:
+					'A repeatable release process with a record of what shipped, who approved it and which checks passed.'
 			}
 		]
 	},
 	{
+		id: 'custom-ai',
+		color: '#86c2ff',
+		title: 'Find answers in your internal docs.',
+		body: 'I build AI assistants that answer questions about your systems and link back to the relevant guides, policies and technical decisions.',
 		label: 'Custom AI',
 		services: [
 			{
 				id: 'chatbots',
 				tab: 'Custom AI chatbots',
-				title: 'Answer customer questions around the clock',
-				body: 'I build AI chatbots for your website or team chat. They can answer questions, look up records and hand complex cases to a person.',
-				cta: 'Build my chatbot',
-				steps: [
-					'A signed-in customer asks where their order is.',
-					'The chatbot checks the order and shares the latest tracking update.',
-					'If the shipment is overdue, it opens a support ticket with the order details and conversation.'
-				]
+				title: 'Custom support chatbots',
+				body: 'I build chatbots for your website or team chat that use your help articles and connect to your support tools.',
+				capabilities: [
+					'Answer common questions from approved content',
+					'Look up records the user has permission to see',
+					'Collect missing details before opening a ticket',
+					'Route complex requests to the right team'
+				],
+				outcome:
+					'A working chatbot connected to your help desk. When a person takes over, they get the conversation and relevant account details.'
 			},
 			{
 				id: 'ai-training',
 				tab: 'AI knowledge bases',
-				title: 'Get answers from your internal documents',
-				body: 'I use your internal guides, policies and expert answers to train AI for your business. I connect it to the latest documents so it can cite its sources.',
-				cta: 'Connect my knowledge base',
-				steps: [
-					'We select approved material and turn real questions into training examples.',
-					'I fine-tune the model on those examples and test it on questions it hasn’t seen.',
-					'Your experts review answers and citations, including cases where the AI should ask for help.'
-				]
+				title: 'Internal knowledge search',
+				body: 'I build an AI search assistant that answers questions from your internal guides, policies and engineering docs.',
+				capabilities: [
+					'Index new and updated documents',
+					'Limit search results to files each user can access',
+					'Link answers to the relevant source passages',
+					'Flag unanswered questions for subject experts'
+				],
+				outcome:
+					'A searchable knowledge base with citations your team can check and a list of gaps in your documentation.'
 			},
 			{
 				id: 'on-premises',
 				tab: 'On-premises AI',
-				title: 'Run custom AI on your own servers',
-				body: 'I set up AI on your hardware so your team can work with sensitive documents inside your network.',
-				cta: 'Set up private AI',
-				steps: [
-					'We choose a model that fits your hardware and test it on a typical task.',
-					'I deploy it behind your sign-in system and connect approved internal tools.',
-					'We test access with different staff roles and set up monitoring and updates.'
-				]
+				title: 'AI on your own servers',
+				body: 'I select and deploy a model that fits your hardware and test it against the tasks your team needs it to perform.',
+				capabilities: [
+					'Deploy model versions using repeatable scripts',
+					'Apply access rules through your sign-in system',
+					'Monitor response times and hardware usage',
+					'Run quality checks before model updates'
+				],
+				outcome:
+					'A private AI service on your infrastructure, with performance benchmarks and instructions for updates and rollback.'
 			}
 		]
 	},
 	{
-		label: 'Software development',
+		id: 'business-automation',
+		color: '#ff883f',
+		title: 'Enter the details once.',
+		body: 'I connect your inbox, CRM and reporting tools so a new inquiry updates the right records and reaches the right person.',
+		label: 'Business automation',
 		services: [
 			{
-				id: 'planning',
-				tab: 'Ticket generation',
-				title: 'Turn a brief into tickets',
-				body: 'AI turns feature requests into actionable tickets, complete with technical requirements, acceptance criteria and dependencies.',
-				cta: 'Automate my backlog',
-				steps: [
-					'A customer asks for a CSV export of filtered orders.',
-					'The planner maps the order filters, permissions and download code.',
-					'It creates three linked tickets for the button, the CSV writer and the download tests.'
-				]
+				id: 'inbox',
+				tab: 'Inbox automation',
+				title: 'Shared inbox automation',
+				body: 'I connect your shared inbox to your customer records and support policies so your team can review replies in context.',
+				capabilities: [
+					'Sort messages by topic and urgency',
+					'Assign requests to the right person',
+					'Draft replies using approved policies',
+					'Flag conversations waiting for a response'
+				],
+				outcome:
+					'An organized queue with an owner for each request and drafts your team can edit before sending.'
 			},
 			{
-				id: 'features',
-				tab: 'AI coding agents',
-				title: 'Build features from the backlog',
-				body: 'Autonomous coding agents pick up tickets, write code, add tests and open pull requests for review.',
-				cta: 'Build my AI development team',
-				steps: [
-					'A ticket asks for saved filters on the orders page.',
-					'The agent stores filters in the URL and restores them on reload.',
-					'Your team gets a preview link and a test showing that shared links work.'
-				]
+				id: 'docs',
+				tab: 'Document processing',
+				title: 'Document processing',
+				body: 'I build workflows that turn contracts, forms and PDFs into structured records your team can verify.',
+				capabilities: [
+					'Extract dates, names and key terms',
+					'Link each value to its source in the document',
+					'Flag missing or conflicting information',
+					'Create reminders for confirmed deadlines'
+				],
+				outcome:
+					'A searchable register of documents and deadlines, with uncertain entries set aside for review.'
 			},
 			{
-				id: 'bugs',
-				tab: 'Automated bug fixes',
-				title: 'Catch bugs and fix the cause',
-				body: 'AI investigates failed tests, identifies the root cause, implements fixes and reruns checks until they pass.',
-				cta: 'Automate bug fixing',
-				steps: [
-					'A CSV test finds that a comma in a customer name creates an extra column.',
-					'The agent fixes field quoting and adds the failing name as a regression test.',
-					'The tester reruns the full suite and attaches the results to the pull request.'
-				]
+				id: 'notes',
+				tab: 'Meeting follow-up',
+				title: 'Meeting follow-up',
+				body: 'I connect your meeting notes to your project tools so decisions and commitments carry over into the work itself.',
+				capabilities: [
+					'Summarize decisions from notes and transcripts',
+					'Extract action items, owners and due dates',
+					'Flag tasks that still need an owner',
+					'Publish approved tasks to your project board'
+				],
+				outcome:
+					'A meeting recap linked to assigned tasks, with unresolved questions ready for the next discussion.'
 			},
 			{
-				id: 'releases',
-				tab: 'Release automation',
-				title: 'Ship and verify each release',
-				body: 'AI prepares release notes, deploys approved changes, verifies production and alerts your team if something goes wrong.',
-				cta: 'Automate my releases',
-				steps: [
-					'The release agent groups the merged tickets and drafts release notes.',
-					'It deploys to staging and runs a sample order export.',
-					'After approval, it deploys to production, checks the download and alerts the team if it fails.'
-				]
+				id: 'leads',
+				tab: 'Lead qualification',
+				title: 'Lead qualification',
+				body: 'I build a workflow that checks new inquiries against your sales criteria and routes them to the right rep.',
+				capabilities: [
+					'Collect inquiries from forms and email',
+					'Check budget, timing and project fit',
+					'Flag missing details and draft follow-up questions',
+					'Assign leads by territory or specialty'
+				],
+				outcome:
+					'A prioritized lead queue with a reason for each ranking and a suggested next step for the sales rep.'
+			},
+			{
+				id: 'crm',
+				tab: 'CRM automation',
+				title: 'CRM updates',
+				body: 'I connect email and calendar activity to your CRM so reps can track a deal without retyping every conversation.',
+				capabilities: [
+					'Match messages and meetings to open deals',
+					'Log customer interactions',
+					'Flag changes to deal value or timing for approval',
+					'Schedule follow-ups from confirmed commitments'
+				],
+				outcome:
+					'A current timeline for each deal, including the latest conversation and the next follow-up date.'
+			},
+			{
+				id: 'reports',
+				tab: 'Reporting & analytics',
+				title: 'Automated reporting',
+				body: 'I connect your data sources and define how each metric is calculated with your team.',
+				capabilities: [
+					'Collect and reconcile figures across tools',
+					'Compare results with previous periods',
+					'Flag unusual changes and missing data',
+					'Deliver scheduled reports by email or Slack'
+				],
+				outcome:
+					'A recurring report that highlights what changed and links each figure to the underlying data.'
+			},
+			{
+				id: 'invoices',
+				tab: 'Invoice processing',
+				title: 'Invoice review and matching',
+				body: 'I connect your accounts inbox to your purchasing system so finance can review invoices alongside the original orders.',
+				capabilities: [
+					'Extract vendor details, totals and line items',
+					'Match invoices to purchase orders',
+					'Flag duplicates and price discrepancies',
+					'Route exceptions to the person who can resolve them'
+				],
+				outcome:
+					'An approval queue with matched documents and discrepancies highlighted before anyone authorizes payment.'
+			},
+			{
+				id: 'social',
+				tab: 'Social media automation',
+				title: 'Social media publishing',
+				body: 'I build a publishing workflow that adapts your articles and announcements for each channel in your brand’s voice.',
+				capabilities: [
+					'Draft posts from approved source material',
+					'Adapt length and formatting for each channel',
+					'Send drafts to editors for review',
+					'Schedule approved posts on your calendar'
+				],
+				outcome:
+					'A content calendar with editable drafts, links to the original material and a clear approval status for every post.'
 			}
 		]
 	}

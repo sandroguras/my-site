@@ -1,8 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { serviceGroups } from '../mockup/services';
-import BusinessIcon from '../mockup/BusinessIcon.astro';
+import Services from '../mockup/Services.astro';
 import Factory from '../mockup/Factory.astro';
 import MailDelivered from '../lib/components/MailDelivered.svelte';
 import Delivery from '../mockup/Delivery.astro';
@@ -20,16 +19,6 @@ import hubspot from '../mockup/hubspot.svg?no-inline';
 import zapier from '../mockup/zapier.svg?no-inline';
 import WorkflowLayout from '../layouts/WorkflowLayout.astro';
 import '../mockup/delivery.css';
-
-import serverIcon from '../mockup/on-premises.svg?no-inline';
-import chatIcon from '../mockup/chatbots.svg?no-inline';
-import trainingIcon from '../mockup/ai-training.svg?no-inline';
-
-const serviceIcons: Record<string, string> = {
-	'on-premises': serverIcon,
-	chatbots: chatIcon,
-	'ai-training': trainingIcon
-};
 
 const excerpts: Record<string, { intro: string; highlight: string; ending: string; affiliation: string }> = {
 	'alex-radulescu': {
@@ -73,15 +62,11 @@ const platforms = [
 	['GitHub', github],
 	['Zapier', zapier]
 ];
-const flows = serviceGroups.flatMap(({ label, services }) =>
-	services.map((service) => ({ ...service, group: label }))
-);
-const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, releases: 3 };
 ---
 
 <WorkflowLayout
 	title="Sandro Guras — AI Developer & Process Automator"
-	description="Sandro Guras builds custom AI tools and connects the apps your team already uses to automate repetitive work, from sorting emails to testing code."
+	description="Sandro Guras builds AI workflows for software teams, from planning features and testing code to verifying releases and automating daily operations."
 >
 	<main>
 		<div class="opening">
@@ -97,11 +82,11 @@ const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, relea
 									fill="#ff5915"
 									d="M0 7h11v1H9v2H7v2H5v2H3v2H1v-4h2V9H0Z"></path></svg
 							> workflows</span
-						><br /><span>for busy teams.</span>
+						><br /><span>for software teams.</span>
 					</h1>
 					<p>
-						From answering customer emails to shipping software, I build AI tools that take
-						repetitive work off your plate.
+						I automate your internal development process, from breaking down feature requests
+						to testing code and verifying releases.
 					</p>
 				</div>
 				<Delivery />
@@ -132,54 +117,7 @@ const roles: Record<string, number> = { planning: 0, features: 1, bugs: 2, relea
 			</div>
 		</div>
 		<Factory />
-		<section id="services">
-			<h2>What I can automate</h2>
-			<div class="categories" role="group" aria-label="Service categories">
-				{serviceGroups.map(({ label, services }, i) => (
-					<button type="button" aria-pressed={i === 0} data-group={label} data-first={services[0].id}>
-						{label}
-					</button>
-				))}
-			</div>
-			<div class="services grid">
-				<aside aria-label="Automation examples">
-					{flows.map((f, i) => (
-						<a href={'#' + f.id} data-group={f.group} hidden={f.group !== serviceGroups[0].label}
-							class:list={{ active: i === 0 }}>{f.tab}</a>
-					))}
-				</aside>
-				<div class="workflows">
-					{
-						flows.map((f, i) => (
-							<article hidden={i !== 0} id={f.id} aria-labelledby={f.id + '-title'}>
-								<div class="copy">
-									<h3 id={f.id + '-title'}>{f.title}</h3>
-									<p>{f.body}</p>
-									<ol>
-										{f.steps.map((s) => (
-											<li>{s}</li>
-										))}
-									</ol>
-									<a class="service-cta" href="#contact" aria-haspopup="dialog"
-										aria-controls="contact-modal" data-service={f.tab}>
-										{f.cta}<svg class="pixel-arrow" aria-hidden="true"><use href="#pixel-arrow" /></svg>
-									</a>
-								</div>
-								<div class="art" aria-hidden="true">
-									{f.id in roles ? (
-										<canvas width="96" height="73" data-role={roles[f.id]} />
-									) : serviceIcons[f.id] ? (
-										<img class="service-icon" src={serviceIcons[f.id]} alt="" loading="lazy" />
-									) : (
-										<BusinessIcon service={f.id} />
-									)}
-								</div>
-							</article>
-						))
-					}
-				</div>
-			</div>
-		</section>
+		<Services />
 		<section
 			class="testimonials"
 			id="testimonials-title"
