@@ -36,7 +36,7 @@
 			host.textContent = 'Could not load the form. Close and reopen to try again.';
 		}
 	}
-	let opener: HTMLAnchorElement | undefined;
+	let opener: HTMLElement | undefined;
 	function dismiss() {
 		modal.hidden = true;
 		if (location.hash === '#contact') history.replaceState(history.state, '', location.pathname + location.search);
@@ -49,7 +49,12 @@
 			link.addEventListener('click', (event) => {
 				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 				event.preventDefault();
+				const examples = link.closest('dialog');
 				opener = link;
+				if (examples) {
+					examples.close();
+					opener = document.querySelector<HTMLElement>(`[aria-controls="${examples.id}"]`) ?? link;
+				}
 				modal.dataset.service = link.dataset.service ?? '';
 				service.hidden = !modal.dataset.service;
 				service.textContent = modal.dataset.service;

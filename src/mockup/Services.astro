@@ -1,0 +1,467 @@
+---
+import { serviceGroups } from './services';
+import BusinessIcon from './BusinessIcon.astro';
+import chat from './chatbots.svg?no-inline';
+---
+
+<section id="services" aria-labelledby="services-title">
+	<div class="heading">
+		<h2 id="services-title">How I help teams work faster.</h2>
+		<a href="#contact" aria-haspopup="dialog" aria-controls="contact-modal">
+			Discuss a project<svg class="pixel-arrow" aria-hidden="true"
+				><use href="#pixel-arrow"></use></svg
+			>
+		</a>
+	</div>
+	<div class="editorial">
+		<div class="menu" role="navigation" aria-label="Service categories">
+			{
+				serviceGroups.map(({ label, id, color }) => (
+					<a href={'#' + id} style={{ '--color': color }}>
+						{label}
+						<svg viewBox="0 0 12 10" aria-hidden="true">
+							<path fill="currentColor" d="M0 4h8V2H6V0h2v2h2v2h2v2h-2v2H8v2H6V8h2V6H0Z" />
+						</svg>
+					</a>
+				))
+			}
+		</div>
+		<div class="features">
+			{
+				serviceGroups.map(({ label, services, id, color, title, body }, i) => (
+					<article id={id}>
+						<div>
+							<h3>{title}</h3>
+							<p>{body}</p>
+							<button class="service-cta" aria-haspopup="dialog" aria-controls={'examples-' + i}>
+								Explore services
+								<svg class="pixel-arrow" aria-hidden="true">
+									<use href="#pixel-arrow" />
+								</svg>
+							</button>
+						</div>
+						<div class="scene" style={{ '--color': color }} aria-hidden="true">
+							{id === 'business-automation' ? (
+								<BusinessIcon service="inbox" />
+							) : id === 'custom-ai' ? (
+								<img src={chat} alt="" />
+							) : (
+								<canvas width="96" height="73" />
+							)}
+						</div>
+						<dialog id={'examples-' + i} aria-label={label}>
+							<div class="bar">
+								<strong>{label}</strong>
+								<button class="close" aria-label="Close services">
+									<svg width="16" height="16" viewBox="0 0 9 9" aria-hidden="true">
+										<path
+											fill="currentColor"
+											d="M0 0h2v1h1v1h1v1h1V2h1V1h1V0h2v2H8v1H7v1H6v1h1v1h1v1h1v2H7V8H6V7H5V6H4v1H3v1H2v1H0V7h1V6h1V5h1V4H2V3H1V2H0Z"
+										/>
+									</svg>
+								</button>
+							</div>
+							<div class="choices">
+								{services.map((s) => (
+									<button aria-controls={s.id}>
+										{s.tab}
+										<svg class="pixel-arrow" aria-hidden="true">
+											<use href="#pixel-arrow" />
+										</svg>
+									</button>
+								))}
+							</div>
+							{services.map((s) => (
+								<div class="copy" id={s.id} hidden>
+									<button class="back">
+										<svg viewBox="0 0 12 10" aria-hidden="true" shape-rendering="crispEdges">
+											<path fill="currentColor" d="M0 4h2V2h2V0h2v2H4v2h8v2H4v2h2v2H4V8H2V6H0Z" />
+										</svg>
+										All services
+									</button>
+									<h3>{s.title}</h3>
+									<p>{s.body}</p>
+									<h4>What I automate</h4>
+									<ul>
+										{s.capabilities.map((capability) => (
+											<li>{capability}</li>
+										))}
+									</ul>
+									<h4>What you get</h4>
+									<p>{s.outcome}</p>
+									<div class="service-action">
+										<a
+											class="project-cta"
+											href="#contact"
+											aria-haspopup="dialog"
+											aria-controls="contact-modal"
+											data-service={s.tab}
+										>
+											Discuss your project
+											<svg class="pixel-arrow" aria-hidden="true">
+												<use href="#pixel-arrow" />
+											</svg>
+										</a>
+									</div>
+								</div>
+							))}
+						</dialog>
+					</article>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	import { drawFactory } from './robots';
+	const canvas = document.querySelector<HTMLCanvasElement>('#services canvas')!;
+	const ctx = canvas.getContext('2d')!;
+	ctx.translate(-96, 0);
+	drawFactory(ctx, 74);
+
+	const menu = document.querySelector<HTMLElement>('#services .menu')!;
+	const links = [...menu.querySelectorAll('a')];
+	const rows = [...document.querySelectorAll<HTMLElement>('#services article')];
+	let active = -1;
+	function syncMenu() {
+		const marker = menu.getBoundingClientRect().top + rows[0].offsetHeight / 2;
+		let index = 0;
+		rows.forEach((row, i) => {
+			if (row.getBoundingClientRect().top <= marker) index = i;
+		});
+		if (index === active) return;
+		links[active]?.removeAttribute('aria-current');
+		links[index].setAttribute('aria-current', 'location');
+		active = index;
+	}
+	window.addEventListener('scroll', syncMenu, { passive: true });
+	window.addEventListener('resize', syncMenu);
+	syncMenu();
+
+	for (const row of rows) {
+		const dialog = row.querySelector('dialog')!;
+		const choices = dialog.querySelector<HTMLElement>('.choices')!;
+		const copies = [...dialog.querySelectorAll<HTMLElement>('.copy')];
+		function showService(selected?: HTMLElement) {
+			choices.hidden = !!selected;
+			copies.forEach((copy) => (copy.hidden = copy !== selected));
+			if (!dialog.open) dialog.showModal();
+			dialog.scrollTop = 0;
+		}
+		row.querySelector('button.service-cta')!.addEventListener('click', () => showService());
+		dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+		dialog.addEventListener('click', (event) => {
+			if (event.target !== dialog) return;
+			const rect = dialog.getBoundingClientRect();
+			if (
+				event.clientX < rect.left ||
+				event.clientX > rect.right ||
+				event.clientY < rect.top ||
+				event.clientY > rect.bottom
+			)
+				dialog.close();
+		});
+		choices.querySelectorAll('button').forEach((button, i) => {
+			const back = copies[i].querySelector('button')!;
+			button.onclick = () => {
+				showService(copies[i]);
+				back.focus();
+			};
+			back.onclick = () => {
+				showService();
+				button.focus();
+			};
+		});
+		function openFromHash() {
+			const selected = copies.find((copy) => '#' + copy.id === location.hash);
+			if (!selected) return;
+			row.scrollIntoView();
+			showService(selected);
+		}
+		window.addEventListener('hashchange', openFromHash);
+		openFromHash();
+	}
+</script>
+
+<style>
+	#services {
+		width: min(90%, 77rem);
+		margin: auto;
+		padding-block: clamp(3rem, 7vw, 7rem);
+	}
+	.heading,
+	.bar,
+	.choices button,
+	.menu a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.heading {
+		margin-bottom: clamp(2rem, 5vw, 4rem);
+	}
+	h2 {
+		text-align: left;
+		font-size: clamp(2.15rem, 4.6vw, 4rem);
+		line-height: 1.06;
+		letter-spacing: -0.055em;
+		text-wrap: balance;
+	}
+	.service-cta {
+		padding-inline: 0;
+	}
+	.heading a {
+		background: var(--soft);
+		padding: 0.8rem 1.1rem;
+		font-weight: 550;
+		white-space: nowrap;
+	}
+	.heading a:hover {
+		background: #ffb000;
+		color: #101013;
+	}
+	.editorial {
+		display: grid;
+		grid-template-columns: 24% minmax(0, 1fr);
+		border-block: var(--line);
+	}
+	.menu {
+		align-self: start;
+		position: sticky;
+		top: var(--header-height);
+		padding: 1.8rem 1.6rem 1.8rem 0;
+	}
+	.menu a {
+		padding: 1rem 0.75rem;
+		opacity: 0.64;
+		gap: 0.4rem;
+	}
+	.menu a + a,
+	article + article {
+		border-top: var(--line);
+	}
+	.menu a[aria-current],
+	.menu a:hover {
+		opacity: 1;
+	}
+	.menu svg {
+		width: 1rem;
+		flex: none;
+		color: var(--accent);
+		visibility: hidden;
+	}
+	.menu a[aria-current] svg {
+		visibility: visible;
+	}
+	.features {
+		border-left: var(--line);
+	}
+	article {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+		align-items: center;
+		padding: 2rem 0 2rem 2rem;
+	}
+	article:nth-child(even) .scene {
+		order: -1;
+	}
+	h3 {
+		font-size: clamp(1.75rem, 2.8vw, 2.6rem);
+		line-height: 1.09;
+		text-wrap: balance;
+		letter-spacing: -0.045em;
+	}
+	article > div > p {
+		margin: 1rem 0 0;
+	}
+	.scene {
+		display: grid;
+		place-items: center;
+		min-height: 15rem;
+		background:
+			repeating-conic-gradient(#ffffff1f 0 25%, transparent 0 50%) center / 4rem 4rem,
+			var(--color);
+	}
+	.scene :global(.service-icon),
+	.scene img,
+	canvas {
+		width: 11rem;
+		height: 9rem;
+		object-fit: contain;
+		image-rendering: pixelated;
+	}
+	:global(html:has(#services dialog[open])) {
+		overflow: hidden;
+	}
+	dialog {
+		width: min(94%, 39rem);
+		max-height: 86dvh;
+		overscroll-behavior: contain;
+		color: var(--ink);
+		background: var(--bg);
+		border: var(--line);
+		padding: 0;
+	}
+	dialog::backdrop {
+		background: #101013aa;
+	}
+	.bar {
+		position: sticky;
+		top: 0;
+		background: var(--bg);
+		z-index: 1;
+		border-bottom: var(--line);
+		padding: 0.6rem 1.5rem;
+	}
+	.close {
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-right: -0.75rem;
+	}
+	.choices,
+	.copy {
+		padding: 1.25rem 1.5rem;
+	}
+	.choices button {
+		width: 100%;
+		padding: 0.85rem 0;
+		text-align: left;
+	}
+	.choices button + button {
+		border-top: var(--line);
+	}
+	.copy {
+		padding-block: 0.5rem 0;
+	}
+	.service-action {
+		position: sticky;
+		bottom: 0;
+		background: var(--bg);
+		padding-block: 1rem;
+	}
+	.project-cta {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 3.25rem;
+		padding: 0.75rem 1rem;
+		background: var(--ink);
+		color: var(--bg);
+		border-radius: 0.3125rem;
+		font-weight: 550;
+		text-decoration: none;
+	}
+	.project-cta:hover {
+		background: #ffb000;
+		color: #101013;
+	}
+	.copy h3 {
+		font-size: clamp(1.5rem, 4vw, 2rem);
+	}
+	.copy h4 {
+		font-size: 1.0625rem;
+		font-weight: 600;
+		margin: 1.125rem 0 0;
+	}
+	.copy p {
+		margin: 0.375rem 0 0;
+		max-width: none;
+	}
+	.copy ul {
+		list-style: none;
+		padding: 0;
+		margin: 0.375rem 0 0;
+	}
+	.copy li {
+		display: grid;
+		grid-template-columns: 0.375rem 1fr;
+		gap: 0.75rem;
+		padding: 0.15rem 0;
+	}
+	.copy li::before {
+		content: '';
+		height: 0.375rem;
+		margin-top: 0.55rem;
+		background: var(--accent);
+	}
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		margin-bottom: 0.5rem;
+		min-height: 2.75rem;
+	}
+	.back svg {
+		width: 1.125em;
+	}
+	dialog button:hover {
+		color: var(--accent);
+	}
+	@media (max-width: 60rem) {
+		.editorial {
+			display: block;
+		}
+		.heading a,
+		.menu svg {
+			display: none;
+		}
+		.menu {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			padding: 0;
+			background: var(--bg);
+			border-bottom: var(--line);
+			z-index: 2;
+		}
+		.menu a {
+			padding: 0.7rem 0.125rem;
+			font-size: clamp(0.75rem, 3.2vw, 0.9rem);
+			line-height: 1.35;
+			justify-content: center;
+			text-align: center;
+			text-wrap: balance;
+			min-height: 3.75rem;
+		}
+		.menu a + a {
+			border: none;
+		}
+		.menu a[aria-current] {
+			box-shadow: inset 0 -0.2rem var(--color);
+		}
+		.features {
+			border-left: 0;
+		}
+		article {
+			padding-inline: 0;
+			scroll-margin-top: 3.875rem;
+		}
+	}
+	@media (max-width: 40rem) {
+		#services {
+			width: calc(100% - 2rem);
+		}
+		article {
+			display: flex;
+			flex-direction: column-reverse;
+			align-items: stretch;
+			gap: 1.3rem;
+			padding-block: 1.3rem;
+		}
+		article:nth-child(even) .scene {
+			order: 0;
+		}
+		.scene {
+			min-height: 9rem;
+			background-size: 3rem 3rem;
+		}
+		.scene :global(.service-icon),
+		.scene img,
+		canvas {
+			width: 7rem;
+			height: 5.5rem;
+		}
+	}
+</style>
